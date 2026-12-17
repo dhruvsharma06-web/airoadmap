@@ -1,0 +1,2845 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>RoadOS — Agentic AI Coder Tracker</title>
+<style>
+  :root {
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Apple-style Spectrum Accents */
+    --core: #0A84FF;
+    --core-hi: #409CFF;
+    --core-bg: rgba(10, 132, 255, 0.16);
+    --prompt: #BF5AF2;
+    --prompt-hi: #D38BFF;
+    --prompt-bg: rgba(191, 90, 242, 0.16);
+    --febe: #30D158;
+    --febe-hi: #5EE37E;
+    --febe-bg: rgba(48, 209, 88, 0.16);
+    --lc: #FF9F0A;
+    --lc-hi: #FFB845;
+    --lc-bg: rgba(255, 159, 10, 0.16);
+    --danger: #FF453A;
+    --danger-bg: rgba(255, 69, 58, 0.16);
+    --easy: #30D158;
+    --easy-bg: rgba(48, 209, 88, 0.16);
+    --med: #FF9F0A;
+    --med-bg: rgba(255, 159, 10, 0.16);
+    --hard: #FF453A;
+    --hard-bg: rgba(255, 69, 58, 0.16);
+
+    /* Dark Liquid Glass (Default) */
+    --bg: #050811;
+    --text: #F5F7FA;
+    --text-2: #D1D5DB;
+    --text-muted: #94A3B8;
+    --glass-chrome: rgba(18, 24, 38, 0.56);
+    --glass-card: rgba(20, 27, 44, 0.62);
+    --glass-card-strong: rgba(26, 35, 56, 0.78);
+    --glass-input: rgba(9, 13, 24, 0.62);
+    --glass-border: rgba(255, 255, 255, 0.13);
+    --glass-border-strong: rgba(255, 255, 255, 0.16);
+    --specular: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 1px 0 0 rgba(255, 255, 255, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+    --shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+    --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.30);
+    --pill-active: rgba(255, 255, 255, 0.15);
+    --orb-1: rgba(10, 132, 255, 0.28);
+    --orb-2: rgba(191, 90, 242, 0.22);
+    --orb-3: rgba(255, 159, 10, 0.14);
+    --orb-4: rgba(48, 209, 88, 0.16);
+    --heat-0: rgba(255, 255, 255, 0.06);
+    --heat-1: rgba(255, 159, 10, 0.30);
+    --heat-2: rgba(255, 159, 10, 0.56);
+    --heat-3: rgba(48, 209, 88, 0.72);
+    --heat-4: rgba(10, 132, 255, 0.90);
+  }
+
+  [data-theme="light"] {
+    --bg: #EBF1F8;
+    --text: #0F172A;
+    --text-2: #334155;
+    --text-muted: #64748B;
+    --glass-chrome: rgba(255, 255, 255, 0.62);
+    --glass-card: rgba(255, 255, 255, 0.68);
+    --glass-card-strong: rgba(255, 255, 255, 0.86);
+    --glass-input: rgba(241, 245, 249, 0.82);
+    --glass-border: rgba(255, 255, 255, 0.65);
+    --glass-border-strong: rgba(15, 23, 42, 0.14);
+    --specular: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 1px 0 0 rgba(255, 255, 255, 0.65), inset 0 -1px 0 rgba(15, 23, 42, 0.04);
+    --shadow: 0 16px 40px rgba(15, 23, 42, 0.09);
+    --shadow-sm: 0 6px 20px rgba(15, 23, 42, 0.06);
+    --pill-active: rgba(15, 23, 42, 0.08);
+    --orb-1: rgba(10, 132, 255, 0.18);
+    --orb-2: rgba(191, 90, 242, 0.16);
+    --orb-3: rgba(255, 159, 10, 0.14);
+    --orb-4: rgba(48, 209, 88, 0.14);
+    --heat-0: rgba(15, 23, 42, 0.07);
+    --heat-1: rgba(255, 159, 10, 0.34);
+    --heat-2: rgba(255, 159, 10, 0.62);
+    --heat-3: rgba(48, 209, 88, 0.74);
+    --heat-4: rgba(10, 132, 255, 0.88);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.35s var(--spring), color 0.35s var(--spring);
+    padding-bottom: 110px;
+  }
+
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Ambient Radial Mesh Gradient Orbs */
+  .ambient {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(95px);
+    opacity: 0.92;
+    will-change: transform;
+  }
+  .orb-1 {
+    width: 48vw; height: 48vw; min-width: 340px; min-height: 340px;
+    top: -14%; left: -10%;
+    background: radial-gradient(circle, var(--orb-1), transparent 70%);
+    animation: drift1 22s ease-in-out infinite alternate;
+  }
+  .orb-2 {
+    width: 44vw; height: 44vw; min-width: 320px; min-height: 320px;
+    top: 6%; right: -10%;
+    background: radial-gradient(circle, var(--orb-2), transparent 70%);
+    animation: drift2 26s ease-in-out infinite alternate;
+  }
+  .orb-3 {
+    width: 40vw; height: 40vw; min-width: 280px; min-height: 280px;
+    bottom: -12%; left: 18%;
+    background: radial-gradient(circle, var(--orb-3), transparent 70%);
+    animation: drift3 28s ease-in-out infinite alternate;
+  }
+  .orb-4 {
+    width: 36vw; height: 36vw; min-width: 260px; min-height: 260px;
+    bottom: 8%; right: 6%;
+    background: radial-gradient(circle, var(--orb-4), transparent 70%);
+    animation: drift1 32s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes drift1 {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(4vw, 3vh) scale(1.08); }
+  }
+  @keyframes drift2 {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(-4vw, 5vh) scale(1.06); }
+  }
+  @keyframes drift3 {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(3vw, -4vh) scale(1.1); }
+  }
+
+  /* Liquid Glass Surfaces */
+  .liquid-chrome {
+    background: var(--glass-chrome);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid var(--glass-border-strong);
+    box-shadow: var(--specular), var(--shadow);
+  }
+  .glass-panel {
+    background: var(--glass-card);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--specular), var(--shadow-sm);
+    border-radius: 24px;
+    transition: transform 0.28s var(--spring), border-color 0.28s var(--spring), background-color 0.28s var(--spring), box-shadow 0.28s var(--spring);
+  }
+  .glass-panel-strong {
+    background: var(--glass-card-strong);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid var(--glass-border-strong);
+    box-shadow: var(--specular), var(--shadow);
+    border-radius: 26px;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .liquid-chrome, .glass-panel, .glass-panel-strong {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background: #141B2D !important;
+    }
+    [data-theme="light"] .liquid-chrome,
+    [data-theme="light"] .glass-panel,
+    [data-theme="light"] .glass-panel-strong {
+      background: #FFFFFF !important;
+    }
+  }
+
+  /* Confetti Canvas */
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  /* Shell */
+  .shell {
+    position: relative;
+    z-index: 1;
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 18px 18px 36px;
+  }
+
+  /* Floating Top Nav */
+  .topbar {
+    position: sticky;
+    top: 14px;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 15px 7px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .brand-mark {
+    width: 28px; height: 28px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--core), var(--prompt));
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.45);
+  }
+  .brand-sub {
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--text-muted);
+    display: none;
+  }
+  @media (min-width: 1080px) { .brand-sub { display: inline; } }
+
+  .desktop-nav {
+    display: none;
+    align-items: center;
+    gap: 3px;
+    padding: 5px;
+    border-radius: 999px;
+  }
+  @media (min-width: 820px) { .desktop-nav { display: inline-flex; } }
+  .nav-btn {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.26s var(--spring);
+    white-space: nowrap;
+  }
+  .nav-btn:hover { color: var(--text); }
+  .nav-btn.active {
+    background: var(--pill-active);
+    color: var(--text);
+    box-shadow: var(--specular);
+  }
+  .nav-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--lc);
+    box-shadow: 0 0 8px var(--lc);
+  }
+
+  .util-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 999px;
+  }
+  .icon-btn {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 0;
+    background: transparent;
+    color: var(--text-2);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background-color 0.2s var(--spring), transform 0.2s var(--spring), color 0.2s;
+  }
+  .icon-btn:hover { background: var(--pill-active); color: var(--text); transform: scale(1.06); }
+  .icon-btn:active { transform: scale(0.93); }
+  .icon-btn:focus-visible, .nav-btn:focus-visible, .mob-btn:focus-visible, .btn:focus-visible, .seg-btn:focus-visible, .chk:focus-visible {
+    outline: 2px solid var(--core-hi);
+    outline-offset: 2px;
+  }
+
+  /* Mobile Floating Bottom Tab Bar */
+  .mobile-nav {
+    position: fixed;
+    left: 10px; right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    z-index: 45;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    padding: 5px;
+    border-radius: 26px;
+  }
+  @media (min-width: 820px) { .mobile-nav { display: none; } }
+  .mob-btn {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 9.8px;
+    font-weight: 600;
+    padding: 7px 2px;
+    border-radius: 18px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transition: all 0.24s var(--spring);
+  }
+  .mob-btn.active {
+    background: var(--pill-active);
+    color: var(--text);
+    box-shadow: var(--specular);
+  }
+
+  /* View Panels */
+  .view-panel { display: none; animation: viewIn 0.34s var(--spring); }
+  .view-panel.active { display: block; }
+  @keyframes viewIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.992); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Hero */
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(24px, 3.6vw, 34px);
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+  }
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--glass-border-strong);
+    background: var(--pill-active);
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .badge-core { background: var(--core-bg); border-color: rgba(10,132,255,0.35); color: var(--core-hi); }
+  .badge-prompt { background: var(--prompt-bg); border-color: rgba(191,90,242,0.35); color: var(--prompt-hi); }
+  .badge-febe { background: var(--febe-bg); border-color: rgba(48,209,88,0.35); color: var(--febe-hi); }
+  .badge-lc { background: var(--lc-bg); border-color: rgba(255,159,10,0.40); color: var(--lc-hi); }
+  .badge-easy { background: var(--easy-bg); border-color: rgba(48,209,88,0.35); color: var(--febe-hi); }
+  .badge-med { background: var(--med-bg); border-color: rgba(255,159,10,0.38); color: var(--lc-hi); }
+  .badge-hard { background: var(--hard-bg); border-color: rgba(255,69,58,0.40); color: #FF6B62; }
+  .badge-prem { background: rgba(191,90,242,0.14); border-color: rgba(191,90,242,0.3); color: var(--prompt-hi); }
+
+  [data-theme="light"] .badge-core { color: #0066CC; }
+  [data-theme="light"] .badge-prompt { color: #8925C4; }
+  [data-theme="light"] .badge-febe, [data-theme="light"] .badge-easy { color: #19873B; }
+  [data-theme="light"] .badge-lc, [data-theme="light"] .badge-med { color: #B46900; }
+  [data-theme="light"] .badge-hard { color: #C62828; }
+  [data-theme="light"] .badge-prem { color: #7C22B8; }
+
+  .pulse-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--febe);
+    box-shadow: 0 0 10px var(--febe);
+  }
+  .quota-glow {
+    border-color: rgba(255, 159, 10, 0.55) !important;
+    box-shadow: var(--specular), 0 0 28px rgba(255, 159, 10, 0.22), var(--shadow-sm) !important;
+  }
+
+  /* Grids */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (min-width: 920px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+  .kpi-grid-5 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  @media (min-width: 960px) { .kpi-grid-5 { grid-template-columns: repeat(5, 1fr); } }
+
+  .kpi-card {
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .kpi-card.amber-glass {
+    background: linear-gradient(135deg, rgba(255, 159, 10, 0.14), var(--glass-card));
+    border-color: rgba(255, 159, 10, 0.34);
+  }
+  .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+  .kpi-val { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; }
+  .kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 5px; }
+  .kpi-link {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11.5px; font-weight: 650; color: var(--lc-hi);
+    background: none; border: 0; padding: 0; margin-top: 6px;
+    cursor: pointer; font-family: inherit;
+  }
+  [data-theme="light"] .kpi-link { color: #B46900; }
+  .kpi-link:hover { text-decoration: underline; }
+
+  .ring-wrap { width: 58px; height: 58px; flex-shrink: 0; }
+  .ring-bg { fill: none; stroke: var(--glass-border-strong); stroke-width: 5.5; }
+  .ring-fg {
+    fill: none;
+    stroke-width: 5.5;
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+    transition: stroke-dashoffset 0.72s var(--spring);
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  @media (min-width: 940px) { .two-col { grid-template-columns: 1.08fr 0.92fr; } }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 740px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+  .grid-3 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 680px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1020px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+  .card-pad { padding: 20px; }
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .card-title { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.015em; }
+  .card-sub { font-size: 12px; color: var(--text-muted); margin: 2px 0 0; }
+
+  /* Forms */
+  .field-row { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; }
+  @media (min-width: 560px) {
+    .field-row.cols-2 { grid-template-columns: 1fr 1fr; }
+    .field-row.cols-4 { grid-template-columns: repeat(2, 1fr); }
+  }
+  label.fl {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+  input[type="text"], input[type="date"], input[type="number"], input[type="url"], textarea, select {
+    width: 100%;
+    font-family: inherit;
+    font-size: 13.5px;
+    color: var(--text);
+    background: var(--glass-input);
+    border: 1px solid var(--glass-border-strong);
+    border-radius: 13px;
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--core-hi);
+    box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.22);
+  }
+  textarea { resize: vertical; min-height: 62px; line-height: 1.45; }
+
+  /* Steppers */
+  .stepper-card {
+    background: var(--glass-input);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .stepper-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .stepper-name { font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .track-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .stepper-ctrl { display: flex; align-items: center; gap: 6px; }
+  .step-btn {
+    width: 28px; height: 28px;
+    border-radius: 9px;
+    border: 1px solid var(--glass-border-strong);
+    background: var(--pill-active);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: grid; place-items: center;
+    transition: transform 0.16s var(--spring), background-color 0.16s;
+  }
+  .step-btn:hover { background: var(--glass-border-strong); }
+  .step-btn:active { transform: scale(0.9); }
+  .step-val { min-width: 36px; text-align: center; font-size: 13.5px; font-weight: 700; }
+
+  /* Segmented Control */
+  .seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 15px;
+    background: var(--glass-input);
+    border: 1px solid var(--glass-border);
+  }
+  .seg-btn {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: all 0.22s var(--spring);
+    white-space: nowrap;
+  }
+  .seg-btn:hover { color: var(--text); }
+  .seg-btn.active {
+    background: var(--glass-card-strong);
+    color: var(--text);
+    box-shadow: var(--specular), 0 2px 8px rgba(0,0,0,0.16);
+  }
+
+  /* Buttons */
+  .btn {
+    border: 0;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    padding: 10px 17px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: transform 0.2s var(--spring), filter 0.2s, background-color 0.2s;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--core), #0066CC);
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 20px rgba(10, 132, 255, 0.32);
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-amber {
+    background: linear-gradient(135deg, var(--lc), #E08200);
+    color: #111;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 8px 20px rgba(255, 159, 10, 0.30);
+  }
+  .btn-amber:hover { filter: brightness(1.06); }
+  .btn-ghost {
+    background: var(--pill-active);
+    color: var(--text);
+    border: 1px solid var(--glass-border-strong);
+  }
+  .btn-ghost:hover { background: var(--glass-border-strong); }
+  .btn-danger {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid rgba(255, 69, 58, 0.32);
+  }
+  .btn-sm { padding: 6px 12px; font-size: 11.5px; }
+
+  /* Tasks & Problem Rows */
+  .task-list { display: flex; flex-direction: column; gap: 9px; }
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 11px 13px;
+    border-radius: 16px;
+    background: var(--glass-input);
+    border: 1px solid var(--glass-border);
+    transition: border-color 0.22s var(--spring), background-color 0.22s, opacity 0.22s;
+  }
+  .task-item:hover { border-color: var(--glass-border-strong); }
+  .task-item.done { opacity: 0.65; }
+  .task-item.done .task-title { text-decoration: line-through; color: var(--text-muted); }
+
+  .chk {
+    width: 22px; height: 22px;
+    border-radius: 7px;
+    border: 2px solid var(--glass-border-strong);
+    background: transparent;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+    color: #fff;
+    transition: all 0.26s var(--spring);
+  }
+  .chk svg { width: 13px; height: 13px; opacity: 0; transform: scale(0.4); transition: all 0.22s var(--spring); }
+  .chk.checked {
+    background: var(--febe);
+    border-color: var(--febe);
+    box-shadow: 0 0 12px rgba(48, 209, 88, 0.45);
+    transform: scale(1.06);
+  }
+  .chk.lc-chk.checked {
+    background: var(--lc);
+    border-color: var(--lc);
+    color: #111;
+    box-shadow: 0 0 12px rgba(255, 159, 10, 0.48);
+  }
+  .chk.checked svg { opacity: 1; transform: scale(1); }
+
+  .task-body { flex: 1; min-width: 0; }
+  .task-title { font-size: 13.5px; line-height: 1.4; font-weight: 500; }
+  .task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+
+  .yt-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.2px;
+    font-weight: 600;
+    color: var(--text);
+    text-decoration: none;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--pill-active);
+    border: 1px solid var(--glass-border-strong);
+    transition: background-color 0.2s, transform 0.2s var(--spring);
+  }
+  .yt-chip:hover { background: var(--glass-border-strong); transform: translateY(-1px); }
+
+  .flag-btn {
+    border: 1px solid var(--glass-border);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s var(--spring);
+  }
+  .flag-btn:hover { border-color: var(--lc); color: var(--lc-hi); }
+  .flag-btn.flagged { background: var(--lc-bg); border-color: rgba(255,159,10,0.45); color: var(--lc-hi); }
+  [data-theme="light"] .flag-btn.flagged { color: #B46900; }
+
+  .del-btn {
+    border: 0; background: transparent; color: var(--text-muted);
+    cursor: pointer; padding: 4px 6px; border-radius: 8px;
+    transition: color 0.2s, background-color 0.2s;
+  }
+  .del-btn:hover { color: var(--danger); background: var(--danger-bg); }
+
+  /* Expandable LC Notes */
+  .prob-card {
+    border-radius: 16px;
+    background: var(--glass-input);
+    border: 1px solid var(--glass-border);
+    overflow: hidden;
+    transition: border-color 0.22s var(--spring), opacity 0.22s;
+  }
+  .prob-card:hover { border-color: var(--glass-border-strong); }
+  .prob-card.done { opacity: 0.72; }
+  .prob-card.done .prob-title { text-decoration: line-through; color: var(--text-muted); }
+  .prob-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 12px 14px;
+  }
+  .prob-num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-right: 4px;
+  }
+  .prob-title { font-size: 13.5px; font-weight: 600; line-height: 1.35; }
+  .prob-drawer {
+    border-top: 1px solid var(--glass-border);
+    padding: 12px 14px;
+    background: rgba(0, 0, 0, 0.14);
+    display: none;
+  }
+  [data-theme="light"] .prob-drawer { background: rgba(15, 23, 42, 0.03); }
+  .prob-drawer.open { display: block; animation: viewIn 0.22s var(--spring); }
+
+  /* Progress Bars */
+  .bar-track {
+    width: 100%; height: 8px;
+    background: var(--glass-input);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--glass-border);
+  }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.55s var(--spring); }
+
+  /* Week Pill Strip */
+  .week-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 2px 12px;
+    margin-bottom: 12px;
+    scrollbar-width: thin;
+  }
+  .week-pill {
+    flex: 0 0 auto;
+    min-width: 104px;
+    padding: 10px 12px;
+    border-radius: 17px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-card);
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    transition: all 0.24s var(--spring);
+  }
+  .week-pill:hover { border-color: var(--glass-border-strong); transform: translateY(-1px); }
+  .week-pill.active {
+    background: var(--glass-card-strong);
+    border-color: var(--core-hi);
+    box-shadow: var(--specular), 0 0 0 2px rgba(10, 132, 255, 0.25);
+  }
+  .wp-top { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; }
+  .wp-date { font-size: 10.5px; color: var(--text-muted); margin: 3px 0 6px; }
+
+  /* Heatmap */
+  .heat-grid {
+    display: grid;
+    grid-template-columns: repeat(14, 1fr);
+    gap: 5px;
+  }
+  @media (min-width: 940px) { .heat-grid { grid-template-columns: repeat(35, 1fr); } }
+  .heat-cell {
+    aspect-ratio: 1 / 1;
+    border-radius: 5px;
+    background: var(--heat-0);
+    border: 1px solid var(--glass-border);
+    cursor: pointer;
+    transition: transform 0.16s var(--spring);
+  }
+  .heat-cell:hover { transform: scale(1.24); z-index: 2; border-color: var(--glass-border-strong); }
+  .heat-1 { background: var(--heat-1); }
+  .heat-2 { background: var(--heat-2); }
+  .heat-3 { background: var(--heat-3); }
+  .heat-4 { background: var(--heat-4); }
+
+  /* Code & Cheat Sheet */
+  .code-box {
+    font-family: var(--font-mono);
+    font-size: 11.8px;
+    line-height: 1.5;
+    background: var(--glass-input);
+    border: 1px solid var(--glass-border);
+    border-radius: 13px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    white-space: pre;
+    margin: 8px 0 0;
+    color: var(--text-2);
+  }
+  .collapsible-body { display: none; margin-top: 14px; }
+  .collapsible-body.open { display: block; animation: viewIn 0.25s var(--spring); }
+
+  /* Track Groups */
+  .track-group { margin-bottom: 18px; }
+  .track-group-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 13px; font-weight: 700;
+  }
+
+  /* Modal Sheet */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 80;
+    background: rgba(3, 7, 18, 0.58);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal-sheet {
+    width: 100%;
+    max-width: 560px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 22px;
+    border-radius: 26px;
+  }
+  .modal-divider { height: 1px; background: var(--glass-border); margin: 16px 0; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 86px;
+    transform: translate(-50%, 18px);
+    z-index: 95;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.28s var(--spring);
+    white-space: nowrap;
+  }
+  @media (min-width: 820px) { .toast { bottom: 26px; } }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* SVG Chart hover */
+  .chart-bar { cursor: pointer; transition: opacity 0.2s, transform 0.2s; }
+  .chart-bar:hover { opacity: 0.85; }
+
+  /* Helpers */
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .muted { color: var(--text-muted); font-size: 12px; }
+  .mt-2 { margin-top: 8px; }
+  .mt-3 { margin-top: 12px; }
+  .mt-4 { margin-top: 16px; }
+  .mb-3 { margin-bottom: 12px; }
+  .mb-4 { margin-bottom: 16px; }
+  .empty {
+    text-align: center;
+    padding: 26px 16px;
+    color: var(--text-muted);
+    font-size: 13.5px;
+    border: 1px dashed var(--glass-border-strong);
+    border-radius: 16px;
+  }
+  .add-task-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    align-items: end;
+  }
+  @media (min-width: 720px) {
+    .add-task-grid { grid-template-columns: 140px 1fr 1fr auto; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+<!-- Ambient Radial Mesh Orbs -->
+<div class="ambient" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+</div>
+
+<div class="shell">
+  <!-- Floating Top Liquid Glass Navigation -->
+  <header class="topbar">
+    <div class="brand-pill liquid-chrome">
+      <div class="brand-mark">R</div>
+      <span>RoadOS</span>
+      <span class="brand-sub">· Agentic AI + 10 LC/wk</span>
+    </div>
+
+    <nav class="desktop-nav liquid-chrome" aria-label="Primary navigation">
+      <button class="nav-btn active" data-view="today">Today</button>
+      <button class="nav-btn" data-view="roadmap">Roadmap</button>
+      <button class="nav-btn" data-view="leetcode">LeetCode <span class="nav-dot" aria-hidden="true"></span></button>
+      <button class="nav-btn" data-view="bridge">Bridge</button>
+      <button class="nav-btn" data-view="library">Library</button>
+      <button class="nav-btn" data-view="logs">Logs</button>
+    </nav>
+
+    <div class="util-pill liquid-chrome">
+      <button class="icon-btn" id="themeToggle" title="Toggle Dark/Light Glass" aria-label="Toggle Theme">
+        <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <button class="icon-btn" id="openModalBtn" title="Deploy & Backup" aria-label="Deploy and Backup">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== 1. TODAY VIEW ==================== -->
+  <main id="view-today" class="view-panel active">
+    <section class="hero">
+      <div>
+        <h1 id="greetingHeading">Good evening, Builder</h1>
+        <div class="hero-meta">
+          <span id="currentDateText" class="num"></span>
+          <span>•</span>
+          <span id="phaseMetaText">Week 1 of 10 · Dec 21 – Feb 28</span>
+        </div>
+      </div>
+      <div class="row-between" style="gap:8px;">
+        <span class="badge"><span class="pulse-dot"></span><span id="sprintStatusText" class="num">Prep Mode</span></span>
+        <span class="badge badge-lc num" id="heroStreakBadge">0d Streak</span>
+      </div>
+    </section>
+
+    <section class="kpi-grid" id="todayKpiGrid"></section>
+
+    <section class="two-col">
+      <!-- Left: This Week's LeetCode Sprint -->
+      <div class="glass-panel card-pad" id="todayLcCard">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" id="todayLcTitle">This Week's LeetCode Sprint</h2>
+            <p class="card-sub">Unsolved problems for your active week. Check to sync everywhere.</p>
+          </div>
+          <button class="btn btn-amber btn-sm" id="openFullSheetBtn">Open Full Sheet →</button>
+        </div>
+        <div id="todayLcList" class="task-list"></div>
+      </div>
+
+      <!-- Right: Daily Check-In -->
+      <div class="glass-panel card-pad">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Daily Check-In</h2>
+            <p class="card-sub">Log focused hours, LeetCode solved today, and notes.</p>
+          </div>
+          <span class="badge badge-core num" id="checkinTotalBadge">0.0h</span>
+        </div>
+
+        <form id="dailyForm">
+          <div class="field-row cols-2">
+            <div>
+              <label class="fl" for="logDate">Date (editable to back-fill)</label>
+              <input type="date" id="logDate" required>
+            </div>
+            <div>
+              <label class="fl">Energy / Focus (1–5)</label>
+              <div class="seg" style="width:100%; justify-content:space-between;" id="energySeg">
+                <button type="button" class="seg-btn" data-energy="1">1</button>
+                <button type="button" class="seg-btn" data-energy="2">2</button>
+                <button type="button" class="seg-btn active" data-energy="3">3</button>
+                <button type="button" class="seg-btn" data-energy="4">4</button>
+                <button type="button" class="seg-btn" data-energy="5">5</button>
+              </div>
+            </div>
+          </div>
+
+          <label class="fl">Track Hours (+/- 0.5h)</label>
+          <div class="field-row cols-4" id="trackSteppers"></div>
+
+          <div class="stepper-card mb-3" style="border-color:rgba(255,159,10,0.34); background:var(--lc-bg);">
+            <div class="stepper-info">
+              <div class="stepper-name"><span class="track-dot" style="background:var(--lc);"></span>LeetCode Solved Today</div>
+              <span class="muted">Syncs into daily log &amp; heatmap</span>
+            </div>
+            <div class="stepper-ctrl">
+              <button type="button" class="step-btn" id="lcDayMinus" aria-label="Decrease LeetCode solved">−</button>
+              <span class="step-val num" id="lcDayVal">0</span>
+              <button type="button" class="step-btn" id="lcDayPlus" aria-label="Increase LeetCode solved">+</button>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div>
+              <label class="fl" for="dailyNote">Daily win / blocker note</label>
+              <textarea id="dailyNote" placeholder="What clicked today? What's tomorrow's #1 priority?"></textarea>
+            </div>
+          </div>
+
+          <div class="row-between mt-3">
+            <span class="muted">Auto-saves to browser</span>
+            <button type="submit" class="btn btn-primary">Save Daily Check-In</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Active Week 4-Track Snapshot -->
+    <section class="glass-panel card-pad">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title" id="snapshotTitle">Active Week 4-Track Snapshot</h2>
+          <p class="card-sub">Core AI, Prompt, Frontend &amp; Backend, and LeetCode tasks for your active week.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="jumpRoadmapBtn">Full 10-Week Roadmap →</button>
+      </div>
+      <div id="todaySnapshotGrid" class="grid-2"></div>
+    </section>
+  </main>
+
+  <!-- ==================== 2. ROADMAP VIEW ==================== -->
+  <main id="view-roadmap" class="view-panel">
+    <section class="hero">
+      <div>
+        <h1>10-Week Roadmap</h1>
+        <div class="hero-meta">Dec 21, 2026 – Feb 28, 2027 · 4 weekly tracks + 10 LeetCode/week</div>
+      </div>
+      <div class="row-between" style="gap:8px;">
+        <button class="btn btn-ghost btn-sm" id="expandAllWeeksBtn">Expand All</button>
+      </div>
+    </section>
+
+    <div class="week-strip" id="weekStrip"></div>
+    <div id="roadmapWeeksContainer"></div>
+
+    <!-- Add Custom Task -->
+    <section class="glass-panel card-pad mt-4">
+      <div class="card-title mb-3" style="font-size:15px;">+ Add Custom Roadmap Task</div>
+      <form id="addTaskForm" class="add-task-grid">
+        <div>
+          <label class="fl" for="newTaskWeek">Week &amp; Track</label>
+          <select id="newTaskTrack">
+            <option value="core">Core AI</option>
+            <option value="prompt">Prompt</option>
+            <option value="febe">FE &amp; BE</option>
+            <option value="lc">LeetCode</option>
+          </select>
+        </div>
+        <div>
+          <label class="fl" for="newTaskTitle">Task Title</label>
+          <input type="text" id="newTaskTitle" placeholder="e.g. Deploy MCP server to Cloud Run" required>
+        </div>
+        <div>
+          <label class="fl" for="newTaskUrl">Link URL (optional)</label>
+          <input type="url" id="newTaskUrl" placeholder="https://...">
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Add to W<span id="addTaskWkNum">1</span></button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Weekly Reflection Form -->
+    <section class="glass-panel card-pad mt-4">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title" id="reflectionHeading">Week 1 Reflection</h2>
+          <p class="card-sub">Capture what clicked, where you got stuck, and next week's tweak.</p>
+        </div>
+        <span class="badge num" id="reflectionSavedBadge">Not saved yet</span>
+      </div>
+      <form id="reflectionForm">
+        <div class="field-row cols-2">
+          <div>
+            <label class="fl" for="refClicked">What clicked this week</label>
+            <textarea id="refClicked" placeholder="Key wins, mental models, shipped artifacts..."></textarea>
+          </div>
+          <div>
+            <label class="fl" for="refStuck">What got stuck</label>
+            <textarea id="refStuck" placeholder="Bugs, tough DP problems, time leaks..."></textarea>
+          </div>
+        </div>
+        <div class="field-row">
+          <div>
+            <label class="fl" for="refNext">Next week adjustment</label>
+            <input type="text" id="refNext" placeholder="e.g. Solve 2 Easy/Med LC before opening tutorials">
+          </div>
+        </div>
+        <div class="row-between mt-3">
+          <span class="muted">Saved inside the Weekly Reflection Archive in Logs.</span>
+          <button type="submit" class="btn btn-primary">Save Weekly Reflection</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- ==================== 3. LEETCODE VIEW ==================== -->
+  <main id="view-leetcode" class="view-panel">
+    <section class="hero">
+      <div>
+        <h1>LeetCode Sprint</h1>
+        <div class="hero-meta">100 curated NeetCode 150 problems · Target <strong style="color:var(--lc-hi);" class="num" id="lcGoalLabel">10/week</strong></div>
+      </div>
+      <div class="row-between" style="gap:8px;">
+        <button class="btn btn-ghost btn-sm" id="toggleCheatSheetBtn">Python DSA Cheat Sheet ▾</button>
+        <button class="btn btn-amber btn-sm" id="openAddProbBtn">+ Add Problem</button>
+      </div>
+    </section>
+
+    <!-- Collapsible Python DSA Cheat Sheet -->
+    <section class="glass-panel card-pad mb-4 collapsible-body" id="cheatSheetDrawer">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Python DSA Cheat Sheet</h2>
+          <p class="card-sub">Copyable templates for LeetCode interviews.</p>
+        </div>
+      </div>
+      <div class="grid-3" id="cheatSheetGrid"></div>
+    </section>
+
+    <!-- Top KPI Strip -->
+    <section class="kpi-grid-5" id="lcKpiStrip"></section>
+
+    <!-- Pure-SVG Weekly LeetCode Quota Chart -->
+    <section class="glass-panel card-pad mb-4">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Weekly LeetCode Quota (W1–W10)</h2>
+          <p class="card-sub">Click any bar to filter that week · Amber glow marks weeks hitting the goal.</p>
+        </div>
+        <span class="badge badge-lc num" id="lcChartGoalBadge">Goal: 10/wk</span>
+      </div>
+      <div id="lcQuotaChartWrap" style="width:100%; overflow-x:auto;"></div>
+    </section>
+
+    <!-- Filters Bar -->
+    <section class="glass-panel card-pad mb-4">
+      <div class="week-strip" id="lcWeekPills" style="margin-bottom:10px; padding-bottom:6px;"></div>
+      <div class="row-between" style="gap:10px;">
+        <div class="seg" id="lcFilterSeg">
+          <button class="seg-btn active" data-lcfilter="all">All</button>
+          <button class="seg-btn" data-lcfilter="todo">Todo</button>
+          <button class="seg-btn" data-lcfilter="solved">Solved</button>
+          <button class="seg-btn" data-lcfilter="review">Review</button>
+          <button class="seg-btn" data-lcfilter="Easy">Easy</button>
+          <button class="seg-btn" data-lcfilter="Medium">Medium</button>
+          <button class="seg-btn" data-lcfilter="Hard">Hard</button>
+        </div>
+        <input type="text" id="lcSearch" placeholder="Search # or title or pattern..." style="max-width:260px;">
+      </div>
+    </section>
+
+    <!-- Problem List -->
+    <div id="lcProblemsList" class="task-list"></div>
+  </main>
+
+  <!-- ==================== 4. BRIDGE VIEW ==================== -->
+  <main id="view-bridge" class="view-panel">
+    <section class="hero">
+      <div>
+        <h1>Industry Bridge (Months 3–12)</h1>
+        <div class="hero-meta">What separates a sharp roadmap graduate from a production-ready AI engineer.</div>
+      </div>
+      <span class="badge badge-febe num" id="bridgeBadge">0% Complete</span>
+    </section>
+
+    <div id="bridgeGrid" class="grid-2 mb-4"></div>
+
+    <h2 class="card-title mb-3" style="font-size:18px;">Production Tool Stack</h2>
+    <div id="toolStackGrid" class="grid-3"></div>
+  </main>
+
+  <!-- ==================== 5. LIBRARY VIEW ==================== -->
+  <main id="view-library" class="view-panel">
+    <section class="hero">
+      <div>
+        <h1>Master Video Library</h1>
+        <div class="hero-meta">All 22 verified YouTube tutorials &amp; playlists across every track.</div>
+      </div>
+      <span class="badge badge-core num" id="watchedBadge">0 / 22 watched</span>
+    </section>
+
+    <div class="row-between mb-3">
+      <div class="seg" id="libFilterSeg">
+        <button class="seg-btn active" data-lib="all">All</button>
+        <button class="seg-btn" data-lib="core">Core AI</button>
+        <button class="seg-btn" data-lib="prompt">Prompt</button>
+        <button class="seg-btn" data-lib="febe">Frontend &amp; Backend</button>
+        <button class="seg-btn" data-lib="lc">LeetCode</button>
+        <button class="seg-btn" data-lib="security">Security &amp; Evals</button>
+      </div>
+      <input type="text" id="libSearch" placeholder="Search videos..." style="max-width:250px;">
+    </div>
+
+    <div id="videoGrid" class="grid-3"></div>
+  </main>
+
+  <!-- ==================== 6. LOGS VIEW ==================== -->
+  <main id="view-logs" class="view-panel">
+    <section class="hero">
+      <div>
+        <h1>Logs &amp; Analytics</h1>
+        <div class="hero-meta">70-day consistency heatmap, stacked weekly hours, history &amp; reflections.</div>
+      </div>
+      <span class="badge num" id="logsTotalBadge">0.0h · 0 LC</span>
+    </section>
+
+    <!-- 70-Day Consistency Heatmap -->
+    <section class="glass-panel card-pad mb-4">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">70-Day Consistency Heatmap</h2>
+          <p class="card-sub num">Dec 21, 2026 – Feb 28, 2027 (intensity = hours logged + LeetCode solved)</p>
+        </div>
+        <div class="row-between" style="gap:5px;">
+          <span class="muted">Less</span>
+          <span class="heat-cell" style="width:12px;height:12px;display:inline-block;"></span>
+          <span class="heat-cell heat-1" style="width:12px;height:12px;display:inline-block;"></span>
+          <span class="heat-cell heat-2" style="width:12px;height:12px;display:inline-block;"></span>
+          <span class="heat-cell heat-3" style="width:12px;height:12px;display:inline-block;"></span>
+          <span class="heat-cell heat-4" style="width:12px;height:12px;display:inline-block;"></span>
+          <span class="muted">More</span>
+        </div>
+      </div>
+      <div id="logsHeatmapGrid" class="heat-grid"></div>
+    </section>
+
+    <!-- Stacked Weekly Hours Bar Chart -->
+    <section class="glass-panel card-pad mb-4">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Stacked Weekly Hours (W1–W10)</h2>
+          <p class="card-sub">Broken down by Core AI, Prompt, FE &amp; BE, and LeetCode vs. 16h target.</p>
+        </div>
+        <div class="row-between" style="gap:8px; font-size:11.5px;">
+          <span style="display:inline-flex;align-items:center;gap:4px;"><span class="track-dot" style="background:var(--core);"></span>Core</span>
+          <span style="display:inline-flex;align-items:center;gap:4px;"><span class="track-dot" style="background:var(--prompt);"></span>Prompt</span>
+          <span style="display:inline-flex;align-items:center;gap:4px;"><span class="track-dot" style="background:var(--febe);"></span>FE/BE</span>
+          <span style="display:inline-flex;align-items:center;gap:4px;"><span class="track-dot" style="background:var(--lc);"></span>LC</span>
+        </div>
+      </div>
+      <div id="stackedHoursChartWrap" style="width:100%; overflow-x:auto;"></div>
+    </section>
+
+    <section class="two-col">
+      <!-- Daily Check-In History -->
+      <div class="glass-panel card-pad">
+        <div class="card-head">
+          <h2 class="card-title">Daily Check-In History</h2>
+          <span class="muted num" id="dailyCountBadge">0 entries</span>
+        </div>
+        <div id="dailyHistoryList" class="task-list"></div>
+      </div>
+
+      <!-- Weekly Reflection Archive -->
+      <div class="glass-panel card-pad">
+        <div class="card-head">
+          <h2 class="card-title">Weekly Reflection Archive</h2>
+          <span class="muted num" id="refCountBadge">0 saved</span>
+        </div>
+        <div id="reflectionArchiveList" class="task-list"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Mobile Bottom Floating Tab Bar -->
+<nav class="mobile-nav liquid-chrome" aria-label="Mobile navigation">
+  <button class="mob-btn active" data-view="today">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    <span>Today</span>
+  </button>
+  <button class="mob-btn" data-view="roadmap">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    <span>Road</span>
+  </button>
+  <button class="mob-btn" data-view="leetcode">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+    <span>LC</span>
+  </button>
+  <button class="mob-btn" data-view="bridge">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18V8m16 10V8M2 12h20"/></svg>
+    <span>Bridge</span>
+  </button>
+  <button class="mob-btn" data-view="library">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+    <span>Lib</span>
+  </button>
+  <button class="mob-btn" data-view="logs">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10m6 10V4m6 16v-7m6 7v-4"/></svg>
+    <span>Logs</span>
+  </button>
+</nav>
+
+<!-- Deploy & Backup Modal -->
+<div class="modal-backdrop" id="dataModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-sheet liquid-chrome">
+    <div class="row-between">
+      <h2 class="card-title" id="modalTitle" style="font-size:18px;">Deploy &amp; Backup</h2>
+      <button class="icon-btn" id="closeModalBtn" aria-label="Close modal">✕</button>
+    </div>
+    <p class="muted mt-2">Saved locally under <code>roados_v2_lc10</code> (auto-migrates older RoadOS data).</p>
+
+    <div class="modal-divider"></div>
+
+    <div class="row-between">
+      <div>
+        <div style="font-size:13.5px; font-weight:700;">Weekly LeetCode Goal</div>
+        <div class="muted">Default is 10 questions/week (100 across 10 weeks).</div>
+      </div>
+      <div class="stepper-ctrl">
+        <button type="button" class="step-btn" id="goalMinus">−</button>
+        <span class="step-val num" id="goalVal">10</span>
+        <button type="button" class="step-btn" id="goalPlus">+</button>
+      </div>
+    </div>
+
+    <div class="modal-divider"></div>
+
+    <h3 class="card-title" style="font-size:14px;">Backup &amp; Restore</h3>
+    <div class="row-between mt-3" style="justify-content:flex-start;">
+      <button class="btn btn-primary btn-sm" id="exportBtn">Export JSON</button>
+      <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+        Import JSON
+        <input type="file" id="importInput" accept="application/json" style="display:none;">
+      </label>
+      <button class="btn btn-danger btn-sm" id="askResetBtn">Reset All Data</button>
+    </div>
+
+    <div id="resetConfirmBox" style="display:none; margin-top:12px; padding:12px; border-radius:14px; background:var(--danger-bg); border:1px solid rgba(255,69,58,0.35);">
+      <div style="font-size:13px; font-weight:600; color:var(--danger); margin-bottom:8px;">Are you sure? This clears all progress, logs, and notes.</div>
+      <div class="row-between" style="justify-content:flex-start;">
+        <button class="btn btn-danger btn-sm" id="confirmResetBtn">Yes, Reset Everything</button>
+        <button class="btn btn-ghost btn-sm" id="cancelResetBtn">Cancel</button>
+      </div>
+    </div>
+
+    <div class="modal-divider"></div>
+
+    <h3 class="card-title" style="font-size:14px;">Deploy to Vercel</h3>
+    <ol style="margin:8px 0 0; padding-left:18px; font-size:12.8px; color:var(--text-2); line-height:1.58;">
+      <li><strong>Drag &amp; Drop:</strong> Put this single <code>index.html</code> in an empty folder and drop it on <strong>vercel.com/drop</strong>.</li>
+      <li><strong>Vercel CLI:</strong> Run <code>npx vercel --prod</code> inside that folder.</li>
+      <li><strong>GitHub:</strong> Push to a repo, import in Vercel with zero build config, and deploy.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- Add Custom LeetCode Problem Modal -->
+<div class="modal-backdrop" id="addProbModal" role="dialog" aria-modal="true" aria-labelledby="addProbTitle">
+  <div class="modal-sheet liquid-chrome">
+    <div class="row-between">
+      <h2 class="card-title" id="addProbTitle" style="font-size:18px;">Add Custom LeetCode Problem</h2>
+      <button class="icon-btn" id="closeAddProbBtn" aria-label="Close modal">✕</button>
+    </div>
+    <form id="addProbForm" class="mt-3">
+      <div class="field-row cols-2">
+        <div>
+          <label class="fl" for="cpNum">Problem #</label>
+          <input type="number" id="cpNum" placeholder="e.g. 560" required>
+        </div>
+        <div>
+          <label class="fl" for="cpWeek">Week (1–10)</label>
+          <select id="cpWeek">
+            <option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option>
+            <option value="4">Week 4</option><option value="5">Week 5</option><option value="6">Week 6</option>
+            <option value="7">Week 7</option><option value="8">Week 8</option><option value="9">Week 9</option>
+            <option value="10">Week 10</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div>
+          <label class="fl" for="cpTitle">Problem Title</label>
+          <input type="text" id="cpTitle" placeholder="e.g. Subarray Sum Equals K" required>
+        </div>
+      </div>
+      <div class="field-row cols-2">
+        <div>
+          <label class="fl" for="cpDiff">Difficulty</label>
+          <select id="cpDiff">
+            <option value="Easy">Easy</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Hard">Hard</option>
+          </select>
+        </div>
+        <div>
+          <label class="fl" for="cpPattern">Pattern</label>
+          <input type="text" id="cpPattern" placeholder="e.g. Prefix Sum + HashMap" required>
+        </div>
+      </div>
+      <div class="row-between mt-3">
+        <button type="button" class="btn btn-ghost btn-sm" id="cancelAddProbBtn">Cancel</button>
+        <button type="submit" class="btn btn-amber btn-sm">Add Problem</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast liquid-chrome" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'roados_v2_lc10';
+  const LEGACY_KEY = 'roados_agentic_ai_v1';
+  const SPRINT_START = '2026-12-21';
+  const WEEKLY_HRS_GOAL = 16;
+
+  const TRACKS = {
+    core:   { label: 'Core AI',            short: 'Core AI', color: 'var(--core)',   badge: 'badge-core',   target: '4–5h' },
+    prompt: { label: 'Prompt & Agents',    short: 'Prompt',  color: 'var(--prompt)', badge: 'badge-prompt', target: '2–2.5h' },
+    febe:   { label: 'Frontend & Backend', short: 'FE & BE', color: 'var(--febe)',   badge: 'badge-febe',   target: '4–5h' },
+    lc:     { label: 'LeetCode (Python)',  short: 'LeetCode',color: 'var(--lc)',     badge: 'badge-lc',     target: '10/wk' }
+  };
+
+  const WEEKS = [
+    { num: 1,  title: 'Foundations & First Reps',             shortDates: 'Dec 21–27',   start: '2026-12-21', end: '2026-12-27', milestone: '' },
+    { num: 2,  title: 'LLM Mechanics & Design Eye',           shortDates: 'Dec 28–Jan 3',start: '2026-12-28', end: '2027-01-03', milestone: '' },
+    { num: 3,  title: 'Build GPT, Next.js & Plan Mode',       shortDates: 'Jan 4–10',    start: '2027-01-04', end: '2027-01-10', milestone: '' },
+    { num: 4,  title: 'RAG & Milestone 1 Ship',               shortDates: 'Jan 11–17',   start: '2027-01-11', end: '2027-01-17', milestone: 'Milestone 1' },
+    { num: 5,  title: 'Stateful Graphs & Backend APIs',       shortDates: 'Jan 18–24',   start: '2027-01-18', end: '2027-01-24', milestone: '' },
+    { num: 6,  title: 'LangGraph RAG Agent & Async FastAPI',  shortDates: 'Jan 25–31',   start: '2027-01-25', end: '2027-01-31', milestone: '' },
+    { num: 7,  title: 'MCP Servers & Milestone 2 Ship',       shortDates: 'Feb 1–7',     start: '2027-02-01', end: '2027-02-07', milestone: 'Milestone 2' },
+    { num: 8,  title: 'Containers, Security & Production',    shortDates: 'Feb 8–14',    start: '2027-02-08', end: '2027-02-14', milestone: '' },
+    { num: 9,  title: 'AI Evals, System Design & Habits',     shortDates: 'Feb 15–21',   start: '2027-02-15', end: '2027-02-21', milestone: '' },
+    { num: 10, title: 'Capstone Hardening & Interview Mode',  shortDates: 'Feb 22–28',   start: '2027-02-22', end: '2027-02-28', milestone: 'Capstone' }
+  ];
+
+  const DEFAULT_TASKS = [
+    // W1
+    { id: 'w1-c1', week: 1, track: 'core',   title: 'Karpathy Deep Dive into LLMs (first ~2 hrs: tokenization, pretraining, base models)', url: 'https://www.youtube.com/watch?v=7xTGNNLPyMI' },
+    { id: 'w1-p1', week: 1, track: 'prompt', title: 'Anthropic Prompting 101 | Code w/ Claude (~25 min) + write 5 structured XML + few-shot system prompts', url: 'https://www.youtube.com/watch?v=ysPbXH0LpIE' },
+    { id: 'w1-f1', week: 1, track: 'febe',   title: 'JSM Tailwind CSS v4 Full Course 2026 (~1 hr) + rebuild one clean landing page', url: 'https://www.youtube.com/watch?v=6biMWgD6_JY' },
+    { id: 'w1-l1', week: 1, track: 'lc',     title: 'stoneycodes 70 LeetCode Problems (first ~2 hrs: Big O, Python shortcuts) + hit Week 1 10/10 quota (Arrays & Hashing + intro Two Pointers)', url: 'https://www.youtube.com/watch?v=lvO88XxNAzs' },
+    // W2
+    { id: 'w2-c1', week: 2, track: 'core',   title: 'Finish Deep Dive into LLMs (~1.5 hrs: post-training, RLHF, hallucinations); optional micrograd (~2.5 hrs)', url: 'https://www.youtube.com/watch?v=7xTGNNLPyMI' },
+    { id: 'w2-p1', week: 2, track: 'prompt', title: "Anthropic Don't Build Agents, Build Skills Instead + author first reusable SKILL.md", url: 'https://www.youtube.com/watch?v=CEvIs9y1uog' },
+    { id: 'w2-f1', week: 2, track: 'febe',   title: 'uxpeak UI/UX Redesign + polish W1 Tailwind page for hierarchy, spacing & contrast', url: 'https://www.youtube.com/watch?v=GGg61sdEjeI' },
+    { id: 'w2-l1', week: 2, track: 'lc',     title: 'stoneycodes 70 LeetCode Problems (next ~2 hrs) + hit Week 2 10/10 quota (Two Pointers & Sliding Window)', url: 'https://www.youtube.com/watch?v=lvO88XxNAzs' },
+    // W3
+    { id: 'w3-c1', week: 3, track: 'core',   title: "Karpathy Let's build GPT: from scratch (~2 hrs) — type every line yourself", url: 'https://www.youtube.com/watch?v=kCc8FmEb1nY' },
+    { id: 'w3-p1', week: 3, track: 'prompt', title: 'JSM Claude Code Full Course 2026 Part 1 (~1.5 hrs: Foundations, CLAUDE.md, Permissions)', url: 'https://www.youtube.com/watch?v=u2QqWkMv3Lg' },
+    { id: 'w3-f1', week: 3, track: 'febe',   title: 'JSM Next.js 16 Full Course Part 1 (~2 hrs: App Router, Server vs. Client Components)', url: 'https://www.youtube.com/watch?v=I1V9YWqRIeI' },
+    { id: 'w3-l1', week: 3, track: 'lc',     title: 'Finish stoneycodes 70 LeetCode Problems + hit Week 3 10/10 quota (Stack & Binary Search I)', url: 'https://www.youtube.com/watch?v=lvO88XxNAzs' },
+    // W4
+    { id: 'w4-c1', week: 4, track: 'core',   title: 'freeCodeCamp Learn RAG From Scratch (~2.5 hrs: indexing, retrieval, routing)', url: 'https://www.youtube.com/watch?v=sVcwVQRHIc8' },
+    { id: 'w4-p1', week: 4, track: 'prompt', title: 'Finish Claude Code Full Course 2026 Part 2 (~1.5 hrs: Plan Mode, Skills, Subagents)', url: 'https://www.youtube.com/watch?v=u2QqWkMv3Lg' },
+    { id: 'w4-f1', week: 4, track: 'febe',   title: 'Finish Next.js 16 Full Course Part 2 (~2 hrs: caching, API routes, deploy)', url: 'https://www.youtube.com/watch?v=I1V9YWqRIeI' },
+    { id: 'w4-f2', week: 4, track: 'febe',   title: 'Milestone 1: Ship RAG Document Q&A App (Next.js 16 + Tailwind v4 + Python RAG)' },
+    { id: 'w4-l1', week: 4, track: 'lc',     title: 'Hit Week 4 10/10 quota (Binary Search II & Linked Lists I)', url: 'https://www.youtube.com/@NeetCode/playlists' },
+    // W5
+    { id: 'w5-c1', week: 5, track: 'core',   title: 'freeCodeCamp LangGraph Complete Course Part 1 (~2 hrs: state, nodes, starter Agents 1–5)', url: 'https://www.youtube.com/watch?v=jGg_1h0qzaM' },
+    { id: 'w5-p1', week: 5, track: 'prompt', title: 'Claude Code Plugins: The Complete Guide (Skills, commands, hooks, subagents, MCP)', url: 'https://www.youtube.com/watch?v=_3x8ecCaj64' },
+    { id: 'w5-f1', week: 5, track: 'febe',   title: 'Corey Schafer Python FastAPI Tutorial Parts 1–5 (REST setup, Pydantic, SQLAlchemy)', url: 'https://www.youtube.com/watch?v=iukOehU5aF4' },
+    { id: 'w5-l1', week: 5, track: 'lc',     title: 'Hit Week 5 10/10 quota (Linked Lists II & Trees I)', url: 'https://www.youtube.com/@NeetCode/playlists' },
+    // W6
+    { id: 'w6-c1', week: 6, track: 'core',   title: 'Finish LangGraph Complete Course Part 2 (~2 hrs: Agents 1–4, RAG Agent, testing)', url: 'https://www.youtube.com/watch?v=jGg_1h0qzaM' },
+    { id: 'w6-p1', week: 6, track: 'prompt', title: 'Build custom SKILL.md, REVIEW.md, and a Stop hook running automated checks' },
+    { id: 'w6-f1', week: 6, track: 'febe',   title: 'Corey Schafer FastAPI Tutorial Parts 6–11 (CRUD, async, APIRouter, JWT auth)', url: 'https://www.youtube.com/watch?v=iukOehU5aF4' },
+    { id: 'w6-l1', week: 6, track: 'lc',     title: 'Hit Week 6 10/10 quota (Trees II & Tries)', url: 'https://www.youtube.com/@NeetCode/playlists' },
+    // W7
+    { id: 'w7-c1', week: 7, track: 'core',   title: 'freeCodeCamp Intro to MCP Servers – Python Course (FastMCP, STDIO/HTTP Stream, deploy) + build 1 custom MCP server', url: 'https://www.youtube.com/watch?v=DosHnyq78xY' },
+    { id: 'w7-p1', week: 7, track: 'prompt', title: 'Expose your skill via Skills over MCP progressive discovery pattern (skills/list, skills/get)' },
+    { id: 'w7-f1', week: 7, track: 'febe',   title: 'Corey Schafer FastAPI Tutorial Parts 12–15 (uploads, pagination, background tasks, PostgreSQL + Alembic)', url: 'https://www.youtube.com/watch?v=iukOehU5aF4' },
+    { id: 'w7-f2', week: 7, track: 'febe',   title: 'Milestone 2: Ship MCP-connected LangGraph Agent behind JWT FastAPI + PostgreSQL API' },
+    { id: 'w7-l1', week: 7, track: 'lc',     title: 'Hit Week 7 10/10 quota (Graphs & Topological Sort)', url: 'https://www.youtube.com/@NeetCode/playlists' },
+    // W8
+    { id: 'w8-c1', week: 8, track: 'core',   title: 'AI Prompt Injection Explained + add input validation, token/cost caps, secrets & deny rules', url: 'https://www.youtube.com/watch?v=i8mkaO3ur0U' },
+    { id: 'w8-p1', week: 8, track: 'prompt', title: 'Review latest plugin lifecycle & MCP event subscription patterns' },
+    { id: 'w8-f1', week: 8, track: 'febe',   title: 'FastAPI Parts 16–19 (pytest, mocking, VPS/Nginx/SSL, Docker) + Nana Docker Tutorial Part 1 (~1.5 hrs)', url: 'https://www.youtube.com/watch?v=3c-iBn73dDE' },
+    { id: 'w8-l1', week: 8, track: 'lc',     title: 'Hit Week 8 10/10 quota (Heaps & Backtracking)', url: 'https://www.youtube.com/@NeetCode/playlists' },
+    // W9
+    { id: 'w9-c1', week: 9, track: 'core',   title: 'How to Build AI Evals in 2026 (~100 traces, error analysis, binary LLM judges + TPR/TNR)', url: 'https://www.youtube.com/watch?v=J7N9FMouSKg' },
+    { id: 'w9-p1', week: 9, track: 'prompt', title: 'Rethinking Claude Code Best Practices (lean CLAUDE.md, move rules into hooks & tests)', url: 'https://www.youtube.com/watch?v=vlfCjWuv4es' },
+    { id: 'w9-f1', week: 9, track: 'febe',   title: 'Finish Docker Tutorial (~1.5 hrs: Compose, networking, volumes) + System Design in 44 Minutes', url: 'https://www.youtube.com/watch?v=AhPWujejHCs' },
+    { id: 'w9-l1', week: 9, track: 'lc',     title: 'Hit Week 9 10/10 quota (1D Dynamic Programming)', url: 'https://www.youtube.com/@NeetCode/playlists' },
+    // W10
+    { id: 'w10-c1', week: 10, track: 'core',   title: 'Full eval pass (traces, pytest, binary LLM judge) + sandbox untrusted agent code in Docker' },
+    { id: 'w10-p1', week: 10, track: 'prompt', title: 'Clean Capstone CLAUDE.md, REVIEW.md, reusable SKILL.md files & CI hook checks' },
+    { id: 'w10-f1', week: 10, track: 'febe',   title: 'Capstone: Deploy Next.js 16 + FastAPI + LangGraph + MCP via Docker Compose, .env secrets, GitHub Actions CI' },
+    { id: 'w10-l1', week: 10, track: 'lc',     title: 'Hit Week 10 10/10 quota (2D DP, Greedy & Intervals) + 3 timed mocks (2 Mediums in 45 min)', url: 'https://www.youtube.com/@NeetCode/playlists' }
+  ];
+
+  // Exact 100 Verified NeetCode 150 Problems (10/week)
+  const DEFAULT_PROBLEMS = [
+    // W1
+    { id: 'lc-217', week: 1, num: 217, title: 'Contains Duplicate', diff: 'Easy', pattern: 'Arrays & Hashing' },
+    { id: 'lc-242', week: 1, num: 242, title: 'Valid Anagram', diff: 'Easy', pattern: 'Arrays & Hashing' },
+    { id: 'lc-1',   week: 1, num: 1,   title: 'Two Sum', diff: 'Easy', pattern: 'Arrays & Hashing' },
+    { id: 'lc-49',  week: 1, num: 49,  title: 'Group Anagrams', diff: 'Medium', pattern: 'Arrays & Hashing' },
+    { id: 'lc-347', week: 1, num: 347, title: 'Top K Frequent Elements', diff: 'Medium', pattern: 'Arrays & Hashing' },
+    { id: 'lc-238', week: 1, num: 238, title: 'Product of Array Except Self', diff: 'Medium', pattern: 'Arrays & Hashing' },
+    { id: 'lc-36',  week: 1, num: 36,  title: 'Valid Sudoku', diff: 'Medium', pattern: 'Arrays & Hashing' },
+    { id: 'lc-271', week: 1, num: 271, title: 'Encode and Decode Strings', diff: 'Medium', pattern: 'Arrays & Hashing', premium: true },
+    { id: 'lc-128', week: 1, num: 128, title: 'Longest Consecutive Sequence', diff: 'Medium', pattern: 'Arrays & Hashing' },
+    { id: 'lc-125', week: 1, num: 125, title: 'Valid Palindrome', diff: 'Easy', pattern: 'Two Pointers' },
+    // W2
+    { id: 'lc-167', week: 2, num: 167, title: 'Two Sum II - Input Array Is Sorted', diff: 'Medium', pattern: 'Two Pointers' },
+    { id: 'lc-15',  week: 2, num: 15,  title: '3Sum', diff: 'Medium', pattern: 'Two Pointers' },
+    { id: 'lc-11',  week: 2, num: 11,  title: 'Container With Most Water', diff: 'Medium', pattern: 'Two Pointers' },
+    { id: 'lc-42',  week: 2, num: 42,  title: 'Trapping Rain Water', diff: 'Hard', pattern: 'Two Pointers' },
+    { id: 'lc-121', week: 2, num: 121, title: 'Best Time to Buy and Sell Stock', diff: 'Easy', pattern: 'Sliding Window' },
+    { id: 'lc-3',   week: 2, num: 3,   title: 'Longest Substring Without Repeating Characters', diff: 'Medium', pattern: 'Sliding Window' },
+    { id: 'lc-424', week: 2, num: 424, title: 'Longest Repeating Character Replacement', diff: 'Medium', pattern: 'Sliding Window' },
+    { id: 'lc-567', week: 2, num: 567, title: 'Permutation in String', diff: 'Medium', pattern: 'Sliding Window' },
+    { id: 'lc-76',  week: 2, num: 76,  title: 'Minimum Window Substring', diff: 'Hard', pattern: 'Sliding Window' },
+    { id: 'lc-239', week: 2, num: 239, title: 'Sliding Window Maximum', diff: 'Hard', pattern: 'Sliding Window' },
+    // W3
+    { id: 'lc-20',  week: 3, num: 20,  title: 'Valid Parentheses', diff: 'Easy', pattern: 'Stack' },
+    { id: 'lc-155', week: 3, num: 155, title: 'Min Stack', diff: 'Medium', pattern: 'Stack' },
+    { id: 'lc-150', week: 3, num: 150, title: 'Evaluate Reverse Polish Notation', diff: 'Medium', pattern: 'Stack' },
+    { id: 'lc-22',  week: 3, num: 22,  title: 'Generate Parentheses', diff: 'Medium', pattern: 'Stack' },
+    { id: 'lc-739', week: 3, num: 739, title: 'Daily Temperatures', diff: 'Medium', pattern: 'Stack' },
+    { id: 'lc-853', week: 3, num: 853, title: 'Car Fleet', diff: 'Medium', pattern: 'Stack' },
+    { id: 'lc-84',  week: 3, num: 84,  title: 'Largest Rectangle in Histogram', diff: 'Hard', pattern: 'Stack' },
+    { id: 'lc-704', week: 3, num: 704, title: 'Binary Search', diff: 'Easy', pattern: 'Binary Search' },
+    { id: 'lc-74',  week: 3, num: 74,  title: 'Search a 2D Matrix', diff: 'Medium', pattern: 'Binary Search' },
+    { id: 'lc-875', week: 3, num: 875, title: 'Koko Eating Bananas', diff: 'Medium', pattern: 'Binary Search' },
+    // W4
+    { id: 'lc-153', week: 4, num: 153, title: 'Find Minimum in Rotated Sorted Array', diff: 'Medium', pattern: 'Binary Search' },
+    { id: 'lc-33',  week: 4, num: 33,  title: 'Search in Rotated Sorted Array', diff: 'Medium', pattern: 'Binary Search' },
+    { id: 'lc-981', week: 4, num: 981, title: 'Time Based Key-Value Store', diff: 'Medium', pattern: 'Binary Search' },
+    { id: 'lc-206', week: 4, num: 206, title: 'Reverse Linked List', diff: 'Easy', pattern: 'Linked List' },
+    { id: 'lc-21',  week: 4, num: 21,  title: 'Merge Two Sorted Lists', diff: 'Easy', pattern: 'Linked List' },
+    { id: 'lc-143', week: 4, num: 143, title: 'Reorder List', diff: 'Medium', pattern: 'Linked List' },
+    { id: 'lc-19',  week: 4, num: 19,  title: 'Remove Nth Node From End of List', diff: 'Medium', pattern: 'Linked List' },
+    { id: 'lc-138', week: 4, num: 138, title: 'Copy List with Random Pointer', diff: 'Medium', pattern: 'Linked List' },
+    { id: 'lc-2',   week: 4, num: 2,   title: 'Add Two Numbers', diff: 'Medium', pattern: 'Linked List' },
+    { id: 'lc-141', week: 4, num: 141, title: 'Linked List Cycle', diff: 'Easy', pattern: 'Linked List' },
+    // W5
+    { id: 'lc-287', week: 5, num: 287, title: 'Find the Duplicate Number', diff: 'Medium', pattern: 'Linked List' },
+    { id: 'lc-146', week: 5, num: 146, title: 'LRU Cache', diff: 'Medium', pattern: 'Linked List' },
+    { id: 'lc-23',  week: 5, num: 23,  title: 'Merge k Sorted Lists', diff: 'Hard', pattern: 'Linked List' },
+    { id: 'lc-226', week: 5, num: 226, title: 'Invert Binary Tree', diff: 'Easy', pattern: 'Trees' },
+    { id: 'lc-104', week: 5, num: 104, title: 'Maximum Depth of Binary Tree', diff: 'Easy', pattern: 'Trees' },
+    { id: 'lc-543', week: 5, num: 543, title: 'Diameter of Binary Tree', diff: 'Easy', pattern: 'Trees' },
+    { id: 'lc-110', week: 5, num: 110, title: 'Balanced Binary Tree', diff: 'Easy', pattern: 'Trees' },
+    { id: 'lc-572', week: 5, num: 572, title: 'Subtree of Another Tree', diff: 'Easy', pattern: 'Trees' },
+    { id: 'lc-235', week: 5, num: 235, title: 'Lowest Common Ancestor of a Binary Search Tree', diff: 'Medium', pattern: 'Trees' },
+    { id: 'lc-102', week: 5, num: 102, title: 'Binary Tree Level Order Traversal', diff: 'Medium', pattern: 'Trees' },
+    // W6
+    { id: 'lc-199', week: 6, num: 199, title: 'Binary Tree Right Side View', diff: 'Medium', pattern: 'Trees' },
+    { id: 'lc-1448',week: 6, num: 1448,title: 'Count Good Nodes in Binary Tree', diff: 'Medium', pattern: 'Trees' },
+    { id: 'lc-98',  week: 6, num: 98,  title: 'Validate Binary Search Tree', diff: 'Medium', pattern: 'Trees' },
+    { id: 'lc-230', week: 6, num: 230, title: 'Kth Smallest Element in a BST', diff: 'Medium', pattern: 'Trees' },
+    { id: 'lc-105', week: 6, num: 105, title: 'Construct Binary Tree from Preorder and Inorder Traversal', diff: 'Medium', pattern: 'Trees' },
+    { id: 'lc-124', week: 6, num: 124, title: 'Binary Tree Maximum Path Sum', diff: 'Hard', pattern: 'Trees' },
+    { id: 'lc-297', week: 6, num: 297, title: 'Serialize and Deserialize Binary Tree', diff: 'Hard', pattern: 'Trees' },
+    { id: 'lc-208', week: 6, num: 208, title: 'Implement Trie (Prefix Tree)', diff: 'Medium', pattern: 'Tries' },
+    { id: 'lc-211', week: 6, num: 211, title: 'Design Add and Search Words Data Structure', diff: 'Medium', pattern: 'Tries' },
+    { id: 'lc-212', week: 6, num: 212, title: 'Word Search II', diff: 'Hard', pattern: 'Tries' },
+    // W7
+    { id: 'lc-200', week: 7, num: 200, title: 'Number of Islands', diff: 'Medium', pattern: 'Graphs' },
+    { id: 'lc-695', week: 7, num: 695, title: 'Max Area of Island', diff: 'Medium', pattern: 'Graphs' },
+    { id: 'lc-133', week: 7, num: 133, title: 'Clone Graph', diff: 'Medium', pattern: 'Graphs' },
+    { id: 'lc-994', week: 7, num: 994, title: 'Rotting Oranges', diff: 'Medium', pattern: 'Graphs' },
+    { id: 'lc-417', week: 7, num: 417, title: 'Pacific Atlantic Water Flow', diff: 'Medium', pattern: 'Graphs' },
+    { id: 'lc-130', week: 7, num: 130, title: 'Surrounded Regions', diff: 'Medium', pattern: 'Graphs' },
+    { id: 'lc-207', week: 7, num: 207, title: 'Course Schedule', diff: 'Medium', pattern: 'Topo Sort' },
+    { id: 'lc-210', week: 7, num: 210, title: 'Course Schedule II', diff: 'Medium', pattern: 'Topo Sort' },
+    { id: 'lc-684', week: 7, num: 684, title: 'Redundant Connection', diff: 'Medium', pattern: 'Union Find' },
+    { id: 'lc-127', week: 7, num: 127, title: 'Word Ladder', diff: 'Hard', pattern: 'Graphs BFS' },
+    // W8
+    { id: 'lc-703', week: 8, num: 703, title: 'Kth Largest Element in a Stream', diff: 'Easy', pattern: 'Heaps' },
+    { id: 'lc-1046',week: 8, num: 1046,title: 'Last Stone Weight', diff: 'Easy', pattern: 'Heaps' },
+    { id: 'lc-973', week: 8, num: 973, title: 'K Closest Points to Origin', diff: 'Medium', pattern: 'Heaps' },
+    { id: 'lc-215', week: 8, num: 215, title: 'Kth Largest Element in an Array', diff: 'Medium', pattern: 'Heaps' },
+    { id: 'lc-621', week: 8, num: 621, title: 'Task Scheduler', diff: 'Medium', pattern: 'Heaps' },
+    { id: 'lc-295', week: 8, num: 295, title: 'Find Median from Data Stream', diff: 'Hard', pattern: 'Heaps' },
+    { id: 'lc-78',  week: 8, num: 78,  title: 'Subsets', diff: 'Medium', pattern: 'Backtracking' },
+    { id: 'lc-39',  week: 8, num: 39,  title: 'Combination Sum', diff: 'Medium', pattern: 'Backtracking' },
+    { id: 'lc-46',  week: 8, num: 46,  title: 'Permutations', diff: 'Medium', pattern: 'Backtracking' },
+    { id: 'lc-79',  week: 8, num: 79,  title: 'Word Search', diff: 'Medium', pattern: 'Backtracking' },
+    // W9
+    { id: 'lc-70',  week: 9, num: 70,  title: 'Climbing Stairs', diff: 'Easy', pattern: '1D DP' },
+    { id: 'lc-746', week: 9, num: 746, title: 'Min Cost Climbing Stairs', diff: 'Easy', pattern: '1D DP' },
+    { id: 'lc-198', week: 9, num: 198, title: 'House Robber', diff: 'Medium', pattern: '1D DP' },
+    { id: 'lc-213', week: 9, num: 213, title: 'House Robber II', diff: 'Medium', pattern: '1D DP' },
+    { id: 'lc-5',   week: 9, num: 5,   title: 'Longest Palindromic Substring', diff: 'Medium', pattern: '1D DP' },
+    { id: 'lc-647', week: 9, num: 647, title: 'Palindromic Substrings', diff: 'Medium', pattern: '1D DP' },
+    { id: 'lc-91',  week: 9, num: 91,  title: 'Decode Ways', diff: 'Medium', pattern: '1D DP' },
+    { id: 'lc-322', week: 9, num: 322, title: 'Coin Change', diff: 'Medium', pattern: '1D DP' },
+    { id: 'lc-152', week: 9, num: 152, title: 'Maximum Product Subarray', diff: 'Medium', pattern: '1D DP' },
+    { id: 'lc-139', week: 9, num: 139, title: 'Word Break', diff: 'Medium', pattern: '1D DP' },
+    // W10
+    { id: 'lc-300', week: 10, num: 300,  title: 'Longest Increasing Subsequence', diff: 'Medium', pattern: '2D DP' },
+    { id: 'lc-416', week: 10, num: 416,  title: 'Partition Equal Subset Sum', diff: 'Medium', pattern: '2D DP' },
+    { id: 'lc-62',  week: 10, num: 62,   title: 'Unique Paths', diff: 'Medium', pattern: '2D DP' },
+    { id: 'lc-1143',week: 10, num: 1143, title: 'Longest Common Subsequence', diff: 'Medium', pattern: '2D DP' },
+    { id: 'lc-309', week: 10, num: 309,  title: 'Best Time to Buy and Sell Stock with Cooldown', diff: 'Medium', pattern: '2D DP' },
+    { id: 'lc-518', week: 10, num: 518,  title: 'Coin Change II', diff: 'Medium', pattern: '2D DP' },
+    { id: 'lc-53',  week: 10, num: 53,   title: 'Maximum Subarray', diff: 'Medium', pattern: 'Greedy' },
+    { id: 'lc-55',  week: 10, num: 55,   title: 'Jump Game', diff: 'Medium', pattern: 'Greedy' },
+    { id: 'lc-56',  week: 10, num: 56,   title: 'Merge Intervals', diff: 'Medium', pattern: 'Intervals' },
+    { id: 'lc-435', week: 10, num: 435,  title: 'Non-overlapping Intervals', diff: 'Medium', pattern: 'Intervals' }
+  ];
+
+  const BRIDGE_PHASES = [
+    {
+      id: 'b1',
+      title: 'Months 3–6: Break It on Purpose',
+      sub: 'Ship live, read messy code, and add real production guardrails.',
+      items: [
+        { id: 'ba1', text: 'Navigate large unfamiliar codebases (3/4 of real first-year work)' },
+        { id: 'ba2', text: 'Debug using pdb / IDE breakpoints instead of print()' },
+        { id: 'ba3', text: 'Write raw SQL & inspect query plans comfortably' },
+        { id: 'ba4', text: 'Enforce RBAC + PII filtering directly inside RAG retrieval' },
+        { id: 'ba5', text: 'Add request-level tracing with Langfuse or LangSmith' },
+        { id: 'ba6', text: 'Enforce token/latency budgets & fallback model retries' },
+        { id: 'ba7', text: 'Deploy live to 20–50 real users & fix real failures' },
+        { id: 'ba8', text: 'Submit open-source Python / FastAPI / MCP pull requests' }
+      ]
+    },
+    {
+      id: 'b2',
+      title: 'Months 6–12: Production Reps',
+      sub: 'Build engineering judgment that earns senior trust.',
+      items: [
+        { id: 'bb1', text: 'Add CI golden-dataset eval gates blocking bad prompt edits' },
+        { id: 'bb2', text: 'Run cloud deploys (AWS/GCP/Azure) behind load balancing & monitoring' },
+        { id: 'bb3', text: 'Review PRs & explain trade-offs clearly to non-AI teammates' },
+        { id: 'bb4', text: 'Know when NOT to use an agent (deterministic script beats an LLM)' }
+      ]
+    }
+  ];
+
+  const TOOLS = [
+    { group: 'Python & APIs', badge: 'badge-core', items: ['Python 3.12+ & uv', 'Pydantic v2', 'FastAPI (Async)', 'JWT Auth'] },
+    { group: 'Agents & Protocols', badge: 'badge-prompt', items: ['LangGraph', 'FastMCP & Inspector', 'CLAUDE.md & REVIEW.md', 'SKILL.md & Hooks'] },
+    { group: 'Data & RAG', badge: 'badge-febe', items: ['PostgreSQL + pgvector', 'Chroma (local RAG)', 'SQLAlchemy & Alembic', 'Raw SQL / psql'] },
+    { group: 'Evals & Testing', badge: 'badge-lc', items: ['Langfuse / LangSmith', 'pytest + mocking', 'Binary LLM Judges', 'Golden Datasets'] },
+    { group: 'Containers & CI', badge: 'badge-core', items: ['Docker & Compose', 'GitHub Actions CI', 'AWS / GCP / Vercel', 'Sandbox Execution'] },
+    { group: 'Debugging', badge: 'badge-febe', items: ['pdb / IDE Breakpoints', 'Structured Logs', 'Token / Cost Caps', 'Fallback Retries'] }
+  ];
+
+  const VIDEOS = [
+    { id: 'v1',  cat: 'core',     title: 'Deep Dive into LLMs like ChatGPT', creator: 'Karpathy', url: 'https://www.youtube.com/watch?v=7xTGNNLPyMI' },
+    { id: 'v2',  cat: 'core',     title: "Let's build GPT: from scratch", creator: 'Karpathy', url: 'https://www.youtube.com/watch?v=kCc8FmEb1nY' },
+    { id: 'v3',  cat: 'core',     title: 'micrograd (Backprop)', creator: 'Karpathy', url: 'https://www.youtube.com/watch?v=VMj-3S1tku0' },
+    { id: 'v4',  cat: 'core',     title: 'Zero to Hero Playlist', creator: 'Karpathy', url: 'https://www.youtube.com/@AndrejKarpathy/playlists' },
+    { id: 'v5',  cat: 'core',     title: 'Learn RAG From Scratch', creator: 'freeCodeCamp', url: 'https://www.youtube.com/watch?v=sVcwVQRHIc8' },
+    { id: 'v6',  cat: 'prompt',   title: 'Prompting 101 | Code w/ Claude', creator: 'Anthropic', url: 'https://www.youtube.com/watch?v=ysPbXH0LpIE' },
+    { id: 'v7',  cat: 'core',     title: 'LangGraph Complete Course for Beginners', creator: 'freeCodeCamp', url: 'https://www.youtube.com/watch?v=jGg_1h0qzaM' },
+    { id: 'v8',  cat: 'core',     title: 'Intro to MCP Servers – Python Course', creator: 'freeCodeCamp', url: 'https://www.youtube.com/watch?v=DosHnyq78xY' },
+    { id: 'v9',  cat: 'prompt',   title: "Don't Build Agents, Build Skills Instead", creator: 'Anthropic', url: 'https://www.youtube.com/watch?v=CEvIs9y1uog' },
+    { id: 'v10', cat: 'prompt',   title: 'Claude Code Full Course 2026', creator: 'JSM', url: 'https://www.youtube.com/watch?v=u2QqWkMv3Lg' },
+    { id: 'v11', cat: 'prompt',   title: 'Claude Code Plugins: The Complete Guide', creator: 'Workflows', url: 'https://www.youtube.com/watch?v=_3x8ecCaj64' },
+    { id: 'v12', cat: 'prompt',   title: 'Rethinking Claude Code Best Practices', creator: 'Anthropic', url: 'https://www.youtube.com/watch?v=vlfCjWuv4es' },
+    { id: 'v13', cat: 'lc',       title: '70 LeetCode Problems in 5+ Hours', creator: 'stoneycodes', url: 'https://www.youtube.com/watch?v=lvO88XxNAzs' },
+    { id: 'v14', cat: 'lc',       title: 'NeetCode Playlists', creator: 'NeetCode', url: 'https://www.youtube.com/@NeetCode/playlists' },
+    { id: 'v15', cat: 'febe',     title: 'Next.js 16 Full Course', creator: 'JSM', url: 'https://www.youtube.com/watch?v=I1V9YWqRIeI' },
+    { id: 'v16', cat: 'febe',     title: 'Tailwind CSS v4 Full Course 2026', creator: 'JSM', url: 'https://www.youtube.com/watch?v=6biMWgD6_JY' },
+    { id: 'v17', cat: 'febe',     title: 'This UI/UX Redesign', creator: 'uxpeak', url: 'https://www.youtube.com/watch?v=GGg61sdEjeI' },
+    { id: 'v18', cat: 'febe',     title: 'Python FastAPI Tutorial', creator: 'Corey Schafer', url: 'https://www.youtube.com/watch?v=iukOehU5aF4' },
+    { id: 'v19', cat: 'febe',     title: 'Docker Tutorial for Beginners', creator: 'TechWorld with Nana', url: 'https://www.youtube.com/watch?v=3c-iBn73dDE' },
+    { id: 'v20', cat: 'security', title: 'How to Build AI Evals in 2026', creator: 'Hamel Husain & Shreya Shankar', url: 'https://www.youtube.com/watch?v=J7N9FMouSKg' },
+    { id: 'v21', cat: 'febe',     title: 'System Design in 44 Minutes', creator: 'Zachary Huang', url: 'https://www.youtube.com/watch?v=AhPWujejHCs' },
+    { id: 'v22', cat: 'security', title: 'AI Prompt Injection Explained', creator: 'AI Security', url: 'https://www.youtube.com/watch?v=i8mkaO3ur0U' }
+  ];
+
+  const SNIPPETS = [
+    { title: 'list Stack', code: 'stack = []\nstack.append(x)\ntop = stack.pop()      # O(1)' },
+    { title: 'collections.deque', code: 'from collections import deque\nq = deque([1, 2])\nq.append(3); q.popleft()  # O(1)' },
+    { title: 'dict / defaultdict / Counter', code: 'from collections import defaultdict, Counter\ng = defaultdict(list)\nc = Counter(nums)' },
+    { title: 'heapq (Min & Max-Heap)', code: 'import heapq\nh = []\nheapq.heappush(h, -x)     # negate for max\nmx = -heapq.heappop(h)' },
+    { title: 'bisect_left / bisect_right', code: 'import bisect\ni = bisect.bisect_left(a, target)\nj = bisect.bisect_right(a, target)' },
+    { title: "Safe 2D Grid & float('inf')", code: "grid = [[0]*n for _ in range(m)]\nlo, hi = float('inf'), float('-inf')" }
+  ];
+
+  /* -------------------- HELPERS -------------------- */
+  function todayISO() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function parseISO(str) {
+    const [y, m, d] = str.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+  function daysBetween(isoA, isoB) {
+    return Math.round((parseISO(isoB).getTime() - parseISO(isoA).getTime()) / 86400000);
+  }
+  function slugify(title) {
+    return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+  function leetcodeUrl(title) {
+    return `https://leetcode.com/problems/${slugify(title)}/`;
+  }
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function computeWeekInfo() {
+    const diff = daysBetween(SPRINT_START, todayISO());
+    if (diff < 0) return { mode: 'prep', week: 1, label: `Starts in ${Math.abs(diff)}d · Prep Mode` };
+    const w = Math.floor(diff / 7) + 1;
+    if (w > 10) return { mode: 'bridge', week: 10, label: 'Sprint Complete · Bridge Mode' };
+    return { mode: 'active', week: w, label: `Week ${w} of 10` };
+  }
+
+  /* -------------------- STATE & MIGRATION -------------------- */
+  function defaultState() {
+    return {
+      theme: 'dark',
+      activeWeek: computeWeekInfo().week,
+      weeklyLcGoal: 10,
+      completed: {},
+      customTasks: [],
+      dailyLogs: {},       // keyed by YYYY-MM-DD
+      weeklyReflections: {},
+      lcState: {},         // keyed by problem id: { solved, solvedDate, reviewFlag, note, complexity }
+      customProblems: [],
+      watched: {},
+      bridgeDone: {}
+    };
+  }
+
+  let state = loadState();
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.dailyLogs)) {
+          const map = {};
+          parsed.dailyLogs.forEach(l => { if (l.date) map[l.date] = l; });
+          parsed.dailyLogs = map;
+        }
+        return Object.assign(defaultState(), parsed);
+      }
+      // Graceful migration from prior RoadOS v1
+      const leg = localStorage.getItem(LEGACY_KEY);
+      if (leg) {
+        const old = JSON.parse(leg);
+        const migrated = defaultState();
+        migrated.theme = old.theme || 'dark';
+        migrated.completed = old.completed || {};
+        migrated.customTasks = old.customTasks || [];
+        migrated.watched = old.watched || {};
+        migrated.bridgeDone = old.bridgeDone || {};
+        if (Array.isArray(old.dailyLogs)) {
+          old.dailyLogs.forEach(l => {
+            if (!l.date) return;
+            migrated.dailyLogs[l.date] = {
+              date: l.date,
+              coreHours: Number(l.coreHours || 0),
+              promptHours: Number(l.promptHours || 0),
+              febeHours: Number(l.febeHours || 0),
+              lcHours: Number(l.lcHours || 0),
+              lcSolved: Number(l.lcSolved || 0),
+              energy: 3,
+              note: [l.learnedNote, l.blockerNote].filter(Boolean).join(' · ')
+            };
+          });
+        }
+        return migrated;
+      }
+    } catch {}
+    return defaultState();
+  }
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      showToast('Storage full — export a JSON backup.');
+    }
+  }
+
+  /* -------------------- TOAST & CONFETTI -------------------- */
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(window.__roadosToast);
+    window.__roadosToast = setTimeout(() => el.classList.remove('show'), 2700);
+  }
+
+  function launchConfetti() {
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    ctx.scale(dpr, dpr);
+    const colors = ['#FF9F0A', '#30D158', '#0A84FF', '#BF5AF2', '#FFFFFF'];
+    const parts = Array.from({ length: 70 }, () => ({
+      x: window.innerWidth / 2 + (Math.random() - 0.5) * 200,
+      y: window.innerHeight * 0.35,
+      vx: (Math.random() - 0.5) * 12,
+      vy: -6 - Math.random() * 8,
+      size: 5 + Math.random() * 5,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rot: Math.random() * 360,
+      vr: (Math.random() - 0.5) * 10,
+      life: 1
+    }));
+    function tick() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      let alive = false;
+      for (const p of parts) {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.rot += p.vr; p.life -= 0.015;
+        if (p.life > 0) {
+          alive = true;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot * Math.PI / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        }
+      }
+      if (alive) requestAnimationFrame(tick);
+      else ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* -------------------- COMPUTED METRICS -------------------- */
+  function allTasks() { return [...DEFAULT_TASKS, ...state.customTasks]; }
+  function tasksForWeek(w) { return allTasks().filter(t => t.week === w); }
+  function allProblems() { return [...DEFAULT_PROBLEMS, ...state.customProblems]; }
+  function problemsForWeek(w) { return allProblems().filter(p => p.week === w); }
+  function probState(id) { return state.lcState[id] || { solved: false, solvedDate: '', reviewFlag: false, note: '', complexity: '' }; }
+
+  function weekLcSolvedCount(w) {
+    return problemsForWeek(w).filter(p => probState(p.id).solved).length;
+  }
+  function weekDiffCounts(w) {
+    const out = { Easy: 0, Medium: 0, Hard: 0 };
+    problemsForWeek(w).forEach(p => { if (probState(p.id).solved) out[p.diff] = (out[p.diff] || 0) + 1; });
+    return out;
+  }
+  function weekHours(w) {
+    const wk = WEEKS[w - 1];
+    const sums = { core: 0, prompt: 0, febe: 0, lc: 0, total: 0, lcSolved: 0 };
+    Object.values(state.dailyLogs).forEach(l => {
+      if (l.date >= wk.start && l.date <= wk.end) {
+        sums.core += Number(l.coreHours || 0);
+        sums.prompt += Number(l.promptHours || 0);
+        sums.febe += Number(l.febeHours || 0);
+        sums.lc += Number(l.lcHours || 0);
+        sums.lcSolved += Number(l.lcSolved || 0);
+      }
+    });
+    sums.total = +(sums.core + sums.prompt + sums.febe + sums.lc).toFixed(1);
+    return sums;
+  }
+  function calcStreak() {
+    const keys = Object.keys(state.dailyLogs);
+    if (!keys.length) return 0;
+    const set = new Set(keys);
+    let cursor = todayISO();
+    if (!set.has(cursor)) {
+      const y = new Date(); y.setDate(y.getDate() - 1);
+      cursor = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+      if (!set.has(cursor)) return 0;
+    }
+    let streak = 0;
+    while (set.has(cursor)) {
+      streak++;
+      const d = parseISO(cursor); d.setDate(d.getDate() - 1);
+      cursor = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    return streak;
+  }
+
+  function svgRing(pct, color) {
+    const r = 23, c = 2 * Math.PI * r;
+    const clamped = Math.max(0, Math.min(100, pct));
+    return `<svg class="ring-wrap" viewBox="0 0 58 58" aria-hidden="true">
+      <circle class="ring-bg" cx="29" cy="29" r="${r}"></circle>
+      <circle class="ring-fg" cx="29" cy="29" r="${r}" stroke="${color}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c - (clamped / 100) * c).toFixed(1)}"></circle>
+    </svg>`;
+  }
+
+  function toggleProblemSolved(id) {
+    const prev = probState(id);
+    const prob = allProblems().find(p => p.id === id);
+    const wasWeekCount = prob ? weekLcSolvedCount(prob.week) : 0;
+    const nextSolved = !prev.solved;
+    const tIso = todayISO();
+
+    state.lcState[id] = {
+      ...prev,
+      solved: nextSolved,
+      solvedDate: nextSolved ? tIso : ''
+    };
+
+    // Sync active day's LC solved count
+    const log = state.dailyLogs[tIso] || { date: tIso, coreHours: 0, promptHours: 0, febeHours: 0, lcHours: 0, lcSolved: 0, energy: 3, note: '' };
+    log.lcSolved = Math.max(0, Number(log.lcSolved || 0) + (nextSolved ? 1 : -1));
+    state.dailyLogs[tIso] = log;
+
+    saveState();
+
+    if (nextSolved && prob) {
+      const nowWeekCount = weekLcSolvedCount(prob.week);
+      const goal = state.weeklyLcGoal || 10;
+      if (wasWeekCount < goal && nowWeekCount >= goal) {
+        launchConfetti();
+        showToast(`Quota hit! Week ${prob.week}: ${nowWeekCount}/${goal} LeetCode! 🎉`);
+      } else {
+        showToast(`Solved #${prob.num} ${prob.title} (${nowWeekCount}/${goal})`);
+      }
+    }
+    renderCurrentView();
+  }
+
+  /* -------------------- THEME & NAV -------------------- */
+  function applyTheme(t) {
+    state.theme = t;
+    document.documentElement.setAttribute('data-theme', t);
+    document.getElementById('themeIcon').innerHTML = t === 'dark'
+      ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
+      : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    saveState();
+  }
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+    showToast(`${state.theme === 'dark' ? 'Dark' : 'Light'} Glass enabled`);
+  });
+
+  let currentView = 'today';
+  function switchView(view) {
+    currentView = view;
+    document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === `view-${view}`));
+    document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+    renderCurrentView();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+  document.getElementById('openFullSheetBtn').addEventListener('click', () => { lcWeekFilter = String(state.activeWeek); switchView('leetcode'); });
+  document.getElementById('jumpRoadmapBtn').addEventListener('click', () => switchView('roadmap'));
+
+  /* -------------------- 1. TODAY VIEW -------------------- */
+  let checkinHours = { core: 0, prompt: 0, febe: 0, lc: 0 };
+  let checkinLcDay = 0;
+  let checkinEnergy = 3;
+
+  function renderSteppers() {
+    document.getElementById('trackSteppers').innerHTML = Object.entries(TRACKS).map(([k, t]) => `
+      <div class="stepper-card">
+        <div class="stepper-info">
+          <div class="stepper-name"><span class="track-dot" style="background:${t.color};"></span>${t.short}</div>
+        </div>
+        <div class="stepper-ctrl">
+          <button type="button" class="step-btn" data-step-track="${k}" data-delta="-0.5">−</button>
+          <span class="step-val num" id="stepVal-${k}">${checkinHours[k].toFixed(1)}</span>
+          <button type="button" class="step-btn" data-step-track="${k}" data-delta="0.5">+</button>
+        </div>
+      </div>
+    `).join('');
+    document.getElementById('lcDayVal').textContent = String(checkinLcDay);
+    updateCheckinTotal();
+  }
+  function updateCheckinTotal() {
+    const tot = checkinHours.core + checkinHours.prompt + checkinHours.febe + checkinHours.lc;
+    document.getElementById('checkinTotalBadge').textContent = `${tot.toFixed(1)}h`;
+  }
+  function loadDailyIntoForm(dateStr) {
+    const ex = state.dailyLogs[dateStr];
+    checkinHours = ex ? { core: Number(ex.coreHours||0), prompt: Number(ex.promptHours||0), febe: Number(ex.febeHours||0), lc: Number(ex.lcHours||0) } : { core: 0, prompt: 0, febe: 0, lc: 0 };
+    checkinLcDay = ex ? Number(ex.lcSolved || 0) : 0;
+    checkinEnergy = ex ? Number(ex.energy || 3) : 3;
+    document.getElementById('dailyNote').value = ex ? (ex.note || '') : '';
+    document.querySelectorAll('#energySeg .seg-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.energy) === checkinEnergy));
+    renderSteppers();
+  }
+
+  document.getElementById('logDate').addEventListener('change', e => loadDailyIntoForm(e.target.value));
+  document.getElementById('trackSteppers').addEventListener('click', e => {
+    const btn = e.target.closest('[data-step-track]'); if (!btn) return;
+    const k = btn.dataset.stepTrack;
+    checkinHours[k] = Math.max(0, Math.min(16, +(checkinHours[k] + parseFloat(btn.dataset.delta)).toFixed(1)));
+    document.getElementById(`stepVal-${k}`).textContent = checkinHours[k].toFixed(1);
+    updateCheckinTotal();
+  });
+  document.getElementById('lcDayMinus').addEventListener('click', () => { checkinLcDay = Math.max(0, checkinLcDay - 1); document.getElementById('lcDayVal').textContent = String(checkinLcDay); });
+  document.getElementById('lcDayPlus').addEventListener('click', () => { checkinLcDay = Math.min(30, checkinLcDay + 1); document.getElementById('lcDayVal').textContent = String(checkinLcDay); });
+  document.getElementById('energySeg').addEventListener('click', e => {
+    const btn = e.target.closest('[data-energy]'); if (!btn) return;
+    checkinEnergy = Number(btn.dataset.energy);
+    document.querySelectorAll('#energySeg .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+  });
+  document.getElementById('dailyForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const date = document.getElementById('logDate').value || todayISO();
+    state.dailyLogs[date] = {
+      date,
+      coreHours: checkinHours.core,
+      promptHours: checkinHours.prompt,
+      febeHours: checkinHours.febe,
+      lcHours: checkinHours.lc,
+      lcSolved: checkinLcDay,
+      energy: checkinEnergy,
+      note: document.getElementById('dailyNote').value.trim()
+    };
+    saveState();
+    showToast(`Saved check-in for ${date}`);
+    renderToday();
+  });
+
+  function renderToday() {
+    const hr = new Date().getHours();
+    document.getElementById('greetingHeading').textContent = `${hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'}, Builder`;
+    document.getElementById('currentDateText').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+    const info = computeWeekInfo();
+    document.getElementById('phaseMetaText').textContent = `Week ${state.activeWeek} of 10 · Dec 21 – Feb 28`;
+    document.getElementById('sprintStatusText').textContent = info.label;
+    const streak = calcStreak();
+    document.getElementById('heroStreakBadge').textContent = `${streak}d Streak`;
+
+    // KPIs
+    const totalT = allTasks();
+    const doneT = totalT.filter(t => state.completed[t.id]).length;
+    const tPct = totalT.length ? Math.round((doneT / totalT.length) * 100) : 0;
+
+    const goal = state.weeklyLcGoal || 10;
+    const wkLc = weekLcSolvedCount(state.activeWeek);
+    const lcPct = Math.min(100, Math.round((wkLc / goal) * 100));
+    const diffs = weekDiffCounts(state.activeWeek);
+    const paceMsg = wkLc >= goal ? `Quota hit! ${wkLc}/${goal}` : `On pace · ${Math.max(1, Math.ceil((goal - wkLc) / 7))}–2/day`;
+
+    const wkH = weekHours(state.activeWeek);
+    const hPct = Math.min(100, Math.round((wkH.total / WEEKLY_HRS_GOAL) * 100));
+
+    const wCount = VIDEOS.filter(v => state.watched[v.id]).length;
+    const vPct = Math.round((wCount / VIDEOS.length) * 100);
+
+    document.getElementById('todayKpiGrid').innerHTML = `
+      <div class="glass-panel kpi-card">
+        <div>
+          <div class="kpi-label">Overall Roadmap</div>
+          <div class="kpi-val num">${doneT} / ${totalT.length}</div>
+          <div class="kpi-sub num">${tPct}% tasks complete</div>
+        </div>
+        ${svgRing(tPct, 'var(--core-hi)')}
+      </div>
+      <div class="glass-panel kpi-card amber-glass ${wkLc >= goal ? 'quota-glow' : ''}">
+        <div>
+          <div class="kpi-label" style="color:var(--lc-hi);">Weekly LeetCode</div>
+          <div class="kpi-val num">${wkLc} / ${goal}</div>
+          <div class="kpi-sub">${paceMsg}</div>
+          <div style="display:flex; gap:4px; margin-top:6px;">
+            <span class="badge badge-easy num" style="padding:1px 6px; font-size:10px;">E:${diffs.Easy}</span>
+            <span class="badge badge-med num" style="padding:1px 6px; font-size:10px;">M:${diffs.Medium}</span>
+            <span class="badge badge-hard num" style="padding:1px 6px; font-size:10px;">H:${diffs.Hard}</span>
+          </div>
+          <button type="button" class="kpi-link" data-jump-lc="1">Go to LeetCode →</button>
+        </div>
+        ${svgRing(lcPct, 'var(--lc)')}
+      </div>
+      <div class="glass-panel kpi-card">
+        <div>
+          <div class="kpi-label">Hours Logged (W${state.activeWeek})</div>
+          <div class="kpi-val num">${wkH.total.toFixed(1)}h</div>
+          <div class="kpi-sub num">of ${WEEKLY_HRS_GOAL}h target</div>
+        </div>
+        ${svgRing(hPct, 'var(--febe-hi)')}
+      </div>
+      <div class="glass-panel kpi-card">
+        <div>
+          <div class="kpi-label">Videos Watched</div>
+          <div class="kpi-val num">${wCount} / ${VIDEOS.length}</div>
+          <div class="kpi-sub num">${vPct}% library done</div>
+        </div>
+        ${svgRing(vPct, 'var(--prompt-hi)')}
+      </div>
+    `;
+
+    // Today LC Sprint (unsolved for active week)
+    document.getElementById('todayLcTitle').textContent = `Week ${state.activeWeek} LeetCode Sprint (${wkLc}/${goal})`;
+    const wkProbs = problemsForWeek(state.activeWeek).filter(p => !probState(p.id).solved);
+    document.getElementById('todayLcList').innerHTML = wkProbs.length
+      ? wkProbs.slice(0, 7).map(p => renderCompactProbRow(p)).join('')
+      : `<div class="empty">🎉 Week ${state.activeWeek} LeetCode sprint complete (${wkLc}/${goal})!</div>`;
+
+    // Active Week 4-Track Snapshot
+    document.getElementById('snapshotTitle').textContent = `Week ${state.activeWeek} · 4-Track Snapshot`;
+    const wTasks = tasksForWeek(state.activeWeek);
+    document.getElementById('todaySnapshotGrid').innerHTML = ['core', 'prompt', 'febe', 'lc'].map(k => {
+      const tr = TRACKS[k];
+      const items = wTasks.filter(t => t.track === k);
+      return `
+        <div class="glass-panel" style="padding:14px; border-radius:18px; background:var(--glass-input);">
+          <div class="track-group-head">
+            <span style="display:inline-flex;align-items:center;gap:6px;"><span class="track-dot" style="background:${tr.color};"></span>${tr.label}</span>
+            <span class="muted num">${items.filter(t => state.completed[t.id]).length}/${items.length}</span>
+          </div>
+          <div class="task-list">${items.map(t => renderTaskRow(t, false)).join('')}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderCompactProbRow(p) {
+    const ps = probState(p.id);
+    const diffCls = p.diff === 'Easy' ? 'badge-easy' : p.diff === 'Hard' ? 'badge-hard' : 'badge-med';
+    return `
+      <div class="task-item ${ps.solved ? 'done' : ''}">
+        <button type="button" class="chk lc-chk ${ps.solved ? 'checked' : ''}" data-toggle-prob="${p.id}" aria-label="Toggle solved">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+        <div class="task-body">
+          <div class="task-title"><span class="prob-num">${p.num}.</span>${escapeHtml(p.title)}</div>
+          <div class="task-meta">
+            <span class="badge ${diffCls}" style="padding:1px 7px; font-size:10px;">${p.diff}</span>
+            <span class="badge" style="padding:1px 7px; font-size:10px;">${escapeHtml(p.pattern)}</span>
+            ${p.premium ? '<span class="badge badge-prem" style="padding:1px 7px; font-size:10px;">Premium / NeetCode</span>' : ''}
+            <a class="yt-chip" href="${leetcodeUrl(p.title)}" target="_blank" rel="noopener noreferrer">LeetCode ↗</a>
+            <button type="button" class="flag-btn ${ps.reviewFlag ? 'flagged' : ''}" data-flag-prob="${p.id}">${ps.reviewFlag ? '★ Review' : '☆ Review'}</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderTaskRow(t, allowDel = true) {
+    const done = !!state.completed[t.id];
+    const isCustom = String(t.id).startsWith('custom_');
+    return `
+      <div class="task-item ${done ? 'done' : ''}">
+        <button type="button" class="chk ${done ? 'checked' : ''}" data-toggle-task="${escapeHtml(t.id)}" aria-label="Toggle task">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+        <div class="task-body">
+          <div class="task-title">${escapeHtml(t.title)}</div>
+          <div class="task-meta">
+            ${t.url ? `<a class="yt-chip" href="${escapeHtml(t.url)}" target="_blank" rel="noopener noreferrer">▶ Watch ↗</a>` : ''}
+            ${isCustom ? '<span class="badge" style="padding:1px 7px; font-size:10px;">Custom</span>' : ''}
+          </div>
+        </div>
+        ${allowDel && isCustom ? `<button type="button" class="del-btn" data-del-task="${escapeHtml(t.id)}" title="Delete">✕</button>` : ''}
+      </div>
+    `;
+  }
+
+  /* -------------------- 2. ROADMAP VIEW -------------------- */
+  let expandAllWeeks = false;
+  function renderRoadmap() {
+    const goal = state.weeklyLcGoal || 10;
+    document.getElementById('expandAllWeeksBtn').textContent = expandAllWeeks ? 'Single Week View' : 'Expand All';
+    document.getElementById('addTaskWkNum').textContent = String(state.activeWeek);
+
+    document.getElementById('weekStrip').innerHTML = WEEKS.map(w => {
+      const ts = tasksForWeek(w.num);
+      const pct = ts.length ? Math.round((ts.filter(t => state.completed[t.id]).length / ts.length) * 100) : 0;
+      const lcC = weekLcSolvedCount(w.num);
+      return `
+        <button class="week-pill ${state.activeWeek === w.num ? 'active' : ''}" data-select-week="${w.num}">
+          <div class="wp-top num"><span>W${w.num}</span><span style="color:${lcC >= goal ? 'var(--lc-hi)' : 'var(--text-muted)'}; font-size:11px;">${lcC}/${goal} LC</span></div>
+          <div class="wp-date num">${w.shortDates}</div>
+          <div class="bar-track" style="height:5px;"><div class="bar-fill" style="width:${pct}%; background:linear-gradient(90deg,var(--core),var(--febe));"></div></div>
+        </button>
+      `;
+    }).join('');
+
+    const list = expandAllWeeks ? WEEKS : [WEEKS[state.activeWeek - 1]];
+    document.getElementById('roadmapWeeksContainer').innerHTML = list.map(w => {
+      const ts = tasksForWeek(w.num);
+      const done = ts.filter(t => state.completed[t.id]).length;
+      const pct = ts.length ? Math.round((done / ts.length) * 100) : 0;
+      const lcC = weekLcSolvedCount(w.num);
+      return `
+        <section class="glass-panel-strong card-pad mb-4">
+          <div class="row-between">
+            <div>
+              <div class="row-between" style="justify-content:flex-start; gap:8px;">
+                <span class="badge badge-core num">W${w.num}</span>
+                <span class="muted num">${w.start} → ${w.end}</span>
+                ${w.milestone ? `<span class="badge badge-prompt">★ ${escapeHtml(w.milestone)}</span>` : ''}
+                <button type="button" class="badge badge-lc num" style="cursor:pointer;" data-jump-lc-week="${w.num}">${lcC} / ${goal} LC →</button>
+              </div>
+              <h2 style="margin:8px 0 0; font-size:20px; letter-spacing:-0.02em;">${escapeHtml(w.title)}</h2>
+            </div>
+            <div style="text-align:right;">
+              <div class="kpi-val num" style="font-size:22px;">${pct}%</div>
+              <div class="muted num">${done}/${ts.length} tasks</div>
+            </div>
+          </div>
+          <div class="bar-track mt-3 mb-4"><div class="bar-fill" style="width:${pct}%; background:linear-gradient(90deg,var(--core),var(--prompt),var(--febe));"></div></div>
+          <div class="grid-2">
+            ${['core', 'prompt', 'febe', 'lc'].map(k => {
+              const items = ts.filter(t => t.track === k);
+              const tr = TRACKS[k];
+              return `
+                <div style="padding:13px; border-radius:18px; background:var(--glass-input); border:1px solid var(--glass-border);">
+                  <div class="track-group-head">
+                    <span style="display:inline-flex;align-items:center;gap:6px;"><span class="track-dot" style="background:${tr.color};"></span>${tr.label}</span>
+                    <span class="muted num">${items.filter(t => state.completed[t.id]).length}/${items.length}</span>
+                  </div>
+                  <div class="task-list">${items.map(t => renderTaskRow(t, true)).join('')}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }).join('');
+
+    // Weekly Reflection Form
+    const ref = state.weeklyReflections[state.activeWeek] || {};
+    document.getElementById('reflectionHeading').textContent = `Week ${state.activeWeek} Reflection`;
+    document.getElementById('refClicked').value = ref.clicked || '';
+    document.getElementById('refStuck').value = ref.stuck || '';
+    document.getElementById('refNext').value = ref.next || '';
+    document.getElementById('reflectionSavedBadge').textContent = ref.savedAt
+      ? `Saved ${new Date(ref.savedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+      : 'Not saved yet';
+  }
+
+  document.getElementById('expandAllWeeksBtn').addEventListener('click', () => { expandAllWeeks = !expandAllWeeks; renderRoadmap(); });
+  document.getElementById('weekStrip').addEventListener('click', e => {
+    const btn = e.target.closest('[data-select-week]'); if (!btn) return;
+    state.activeWeek = Number(btn.dataset.selectWeek);
+    saveState();
+    renderRoadmap();
+  });
+  document.getElementById('addTaskForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const title = document.getElementById('newTaskTitle').value.trim();
+    if (!title) return;
+    state.customTasks.push({
+      id: `custom_${Date.now()}`,
+      week: state.activeWeek,
+      track: document.getElementById('newTaskTrack').value,
+      title,
+      url: document.getElementById('newTaskUrl').value.trim()
+    });
+    saveState();
+    document.getElementById('newTaskTitle').value = '';
+    document.getElementById('newTaskUrl').value = '';
+    showToast(`Added custom task to Week ${state.activeWeek}`);
+    renderRoadmap();
+  });
+  document.getElementById('reflectionForm').addEventListener('submit', e => {
+    e.preventDefault();
+    state.weeklyReflections[state.activeWeek] = {
+      clicked: document.getElementById('refClicked').value.trim(),
+      stuck: document.getElementById('refStuck').value.trim(),
+      next: document.getElementById('refNext').value.trim(),
+      savedAt: new Date().toISOString()
+    };
+    saveState();
+    showToast(`Saved Week ${state.activeWeek} reflection`);
+    renderRoadmap();
+  });
+
+  /* -------------------- 3. LEETCODE VIEW -------------------- */
+  let lcWeekFilter = String(state.activeWeek);
+  let lcFilter = 'all';
+  let openDrawerId = null;
+
+  function renderLeetCode() {
+    const goal = state.weeklyLcGoal || 10;
+    const allP = allProblems();
+    const solvedAll = allP.filter(p => probState(p.id).solved);
+    const reviewAll = allP.filter(p => probState(p.id).reviewFlag);
+    const selWeekNum = lcWeekFilter === 'all' ? state.activeWeek : Number(lcWeekFilter);
+    const selWeekSolved = weekLcSolvedCount(selWeekNum);
+    const weeksAtGoal = WEEKS.filter(w => weekLcSolvedCount(w.num) >= goal).length;
+    const dAll = { Easy: 0, Medium: 0, Hard: 0 };
+    solvedAll.forEach(p => { dAll[p.diff] = (dAll[p.diff] || 0) + 1; });
+
+    document.getElementById('lcGoalLabel').textContent = `${goal}/week`;
+    document.getElementById('lcChartGoalBadge').textContent = `Goal: ${goal}/wk`;
+
+    document.getElementById('lcKpiStrip').innerHTML = `
+      <div class="glass-panel kpi-card amber-glass">
+        <div><div class="kpi-label">Solved Overall</div><div class="kpi-val num">${solvedAll.length} / ${allP.length}</div><div class="kpi-sub num">${Math.round((solvedAll.length / allP.length) * 100)}% NeetCode</div></div>
+      </div>
+      <div class="glass-panel kpi-card ${selWeekSolved >= goal ? 'quota-glow' : ''}">
+        <div><div class="kpi-label">Selected Week (W${selWeekNum})</div><div class="kpi-val num">${selWeekSolved} / ${goal}</div><div class="kpi-sub">${selWeekSolved >= goal ? 'Quota hit!' : `${goal - selWeekSolved} left`}</div></div>
+      </div>
+      <div class="glass-panel kpi-card">
+        <div><div class="kpi-label">Weeks at ${goal}/${goal}</div><div class="kpi-val num">${weeksAtGoal} / 10</div><div class="kpi-sub">Consistent sprints</div></div>
+      </div>
+      <div class="glass-panel kpi-card">
+        <div><div class="kpi-label">Flagged for Review</div><div class="kpi-val num">${reviewAll.length}</div><div class="kpi-sub">24h retry rule</div></div>
+      </div>
+      <div class="glass-panel kpi-card">
+        <div style="width:100%;">
+          <div class="kpi-label">Difficulty Solved</div>
+          <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;">
+            <span class="badge badge-easy num" style="padding:3px 8px; font-size:11px;">E: ${dAll.Easy}</span>
+            <span class="badge badge-med num" style="padding:3px 8px; font-size:11px;">M: ${dAll.Medium}</span>
+            <span class="badge badge-hard num" style="padding:3px 8px; font-size:11px;">H: ${dAll.Hard}</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Pure-SVG Weekly LeetCode Quota Chart
+    const maxY = Math.max(goal + 2, ...WEEKS.map(w => weekLcSolvedCount(w.num) + 1));
+    const W = 680, H = 195, padL = 34, padR = 14, padT = 18, padB = 28;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const barW = (plotW / 10) * 0.54;
+    const goalY = padT + plotH - (goal / maxY) * plotH;
+
+    let bars = '';
+    WEEKS.forEach((w, i) => {
+      const cnt = weekLcSolvedCount(w.num);
+      const cx = padL + (plotW / 10) * (i + 0.5);
+      const h = (cnt / maxY) * plotH;
+      const y = padT + plotH - h;
+      const hit = cnt >= goal;
+      const isSel = lcWeekFilter === String(w.num);
+      const fill = hit ? '#FF9F0A' : (cnt > 0 ? '#0A84FF' : 'rgba(148,163,184,0.22)');
+      bars += `
+        <g class="chart-bar" data-chart-week="${w.num}">
+          <rect x="${(cx - barW / 2).toFixed(1)}" y="${padT}" width="${barW.toFixed(1)}" height="${plotH}" rx="8" fill="rgba(255,255,255,0.04)"></rect>
+          ${cnt > 0 ? `<rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(4, h).toFixed(1)}" rx="8" fill="${fill}" ${hit ? 'filter="url(#amberGlow)"' : ''} stroke="${isSel ? '#fff' : 'none'}" stroke-width="1.5"></rect>` : ''}
+          <text x="${cx.toFixed(1)}" y="${(cnt > 0 ? y - 5 : padT + plotH - 6).toFixed(1)}" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">${cnt}</text>
+          <text x="${cx.toFixed(1)}" y="${H - 9}" text-anchor="middle" fill="${isSel ? 'var(--lc-hi)' : 'var(--text-muted)'}" font-size="11" font-weight="${isSel ? '700' : '500'}">W${w.num}</text>
+        </g>
+      `;
+    });
+
+    document.getElementById('lcQuotaChartWrap').innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%; min-width:380px; height:auto; display:block;">
+        <defs>
+          <filter id="amberGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3.5" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--glass-border-strong)" stroke-width="1"/>
+        <line x1="${padL}" y1="${goalY.toFixed(1)}" x2="${W - padR}" y2="${goalY.toFixed(1)}" stroke="#FF9F0A" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="${padL - 6}" y="${(goalY + 4).toFixed(1)}" text-anchor="end" fill="#FF9F0A" font-size="10.5" font-weight="700">${goal}</text>
+        ${bars}
+      </svg>
+    `;
+
+    // Week Pills
+    document.getElementById('lcWeekPills').innerHTML =
+      `<button class="seg-btn ${lcWeekFilter === 'all' ? 'active' : ''}" data-lc-week="all">All (100)</button>` +
+      WEEKS.map(w => {
+        const c = weekLcSolvedCount(w.num);
+        return `<button class="seg-btn num ${lcWeekFilter === String(w.num) ? 'active' : ''}" data-lc-week="${w.num}">W${w.num} (${c}/${goal})</button>`;
+      }).join('');
+
+    // Cheat Sheet Drawer
+    document.getElementById('cheatSheetGrid').innerHTML = SNIPPETS.map((s, idx) => `
+      <div style="padding:12px; border-radius:15px; background:var(--glass-input); border:1px solid var(--glass-border);">
+        <div class="row-between">
+          <span style="font-size:12.5px; font-weight:700;">${escapeHtml(s.title)}</span>
+          <button type="button" class="btn btn-ghost btn-sm" data-copy-snippet="${idx}" style="padding:3px 9px; font-size:10.5px;">Copy</button>
+        </div>
+        <pre class="code-box">${escapeHtml(s.code)}</pre>
+      </div>
+    `).join('');
+
+    // Filter problems
+    const q = document.getElementById('lcSearch').value.trim().toLowerCase();
+    const filtered = allP.filter(p => {
+      if (lcWeekFilter !== 'all' && p.week !== Number(lcWeekFilter)) return false;
+      const ps = probState(p.id);
+      if (lcFilter === 'todo' && ps.solved) return false;
+      if (lcFilter === 'solved' && !ps.solved) return false;
+      if (lcFilter === 'review' && !ps.reviewFlag) return false;
+      if ((lcFilter === 'Easy' || lcFilter === 'Medium' || lcFilter === 'Hard') && p.diff !== lcFilter) return false;
+      if (q && !(`${p.num} ${p.title} ${p.pattern}`.toLowerCase().includes(q))) return false;
+      return true;
+    });
+
+    document.getElementById('lcProblemsList').innerHTML = filtered.length ? filtered.map(p => {
+      const ps = probState(p.id);
+      const diffCls = p.diff === 'Easy' ? 'badge-easy' : p.diff === 'Hard' ? 'badge-hard' : 'badge-med';
+      const isOpen = openDrawerId === p.id;
+      const isCustom = String(p.id).startsWith('cprob_');
+      return `
+        <div class="prob-card ${ps.solved ? 'done' : ''}">
+          <div class="prob-main">
+            <button type="button" class="chk lc-chk ${ps.solved ? 'checked' : ''}" data-toggle-prob="${p.id}" aria-label="Toggle solved">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <div class="task-body">
+              <div class="prob-title"><span class="prob-num">${p.num}.</span>${escapeHtml(p.title)}</div>
+              <div class="task-meta">
+                <span class="badge num" style="padding:1px 7px; font-size:10px;">W${p.week}</span>
+                <span class="badge ${diffCls}" style="padding:1px 7px; font-size:10px;">${p.diff}</span>
+                <span class="badge" style="padding:1px 7px; font-size:10px;">${escapeHtml(p.pattern)}</span>
+                ${p.premium ? '<span class="badge badge-prem" style="padding:1px 7px; font-size:10px;">Premium / NeetCode</span>' : ''}
+                ${ps.solvedDate ? `<span class="muted num">✓ ${ps.solvedDate}</span>` : ''}
+                <a class="yt-chip" href="${leetcodeUrl(p.title)}" target="_blank" rel="noopener noreferrer">LeetCode ↗</a>
+                <button type="button" class="flag-btn ${ps.reviewFlag ? 'flagged' : ''}" data-flag-prob="${p.id}">${ps.reviewFlag ? '★ Review' : '☆ Review'}</button>
+                <button type="button" class="flag-btn" data-note-toggle="${p.id}">${isOpen ? 'Hide Notes ▴' : 'Notes ▾'}</button>
+                ${isCustom ? `<button type="button" class="del-btn" data-del-prob="${p.id}" title="Delete custom problem">✕</button>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="prob-drawer ${isOpen ? 'open' : ''}">
+            <div class="field-row cols-2" style="margin-bottom:0;">
+              <div>
+                <label class="fl">Time / Space Complexity</label>
+                <input type="text" data-prob-comp="${p.id}" value="${escapeHtml(ps.complexity || '')}" placeholder="e.g. O(n) time / O(n) space">
+              </div>
+              <div>
+                <label class="fl">Key Python Pattern / Insight</label>
+                <input type="text" data-prob-note="${p.id}" value="${escapeHtml(ps.note || '')}" placeholder="e.g. HashMap complement lookup in one pass">
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('') : '<div class="empty">No LeetCode problems match this filter.</div>';
+  }
+
+  document.getElementById('toggleCheatSheetBtn').addEventListener('click', () => {
+    document.getElementById('cheatSheetDrawer').classList.toggle('open');
+  });
+  document.getElementById('lcWeekPills').addEventListener('click', e => {
+    const b = e.target.closest('[data-lc-week]'); if (!b) return;
+    lcWeekFilter = b.dataset.lcWeek; renderLeetCode();
+  });
+  document.getElementById('lcQuotaChartWrap').addEventListener('click', e => {
+    const g = e.target.closest('[data-chart-week]'); if (!g) return;
+    lcWeekFilter = g.dataset.chartWeek; renderLeetCode();
+  });
+  document.getElementById('lcFilterSeg').addEventListener('click', e => {
+    const b = e.target.closest('[data-lcfilter]'); if (!b) return;
+    lcFilter = b.dataset.lcfilter;
+    document.querySelectorAll('#lcFilterSeg .seg-btn').forEach(x => x.classList.toggle('active', x === b));
+    renderLeetCode();
+  });
+  document.getElementById('lcSearch').addEventListener('input', renderLeetCode);
+  document.getElementById('lcProblemsList').addEventListener('input', e => {
+    if (e.target.dataset.probComp) {
+      const id = e.target.dataset.probComp;
+      state.lcState[id] = { ...probState(id), complexity: e.target.value };
+      saveState();
+    }
+    if (e.target.dataset.probNote) {
+      const id = e.target.dataset.probNote;
+      state.lcState[id] = { ...probState(id), note: e.target.value };
+      saveState();
+    }
+  });
+  document.getElementById('cheatSheetGrid').addEventListener('click', e => {
+    const b = e.target.closest('[data-copy-snippet]'); if (!b) return;
+    const code = SNIPPETS[Number(b.dataset.copySnippet)].code;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => showToast('Snippet copied!')).catch(() => fallbackCopy(code));
+    } else fallbackCopy(code);
+  });
+  function fallbackCopy(txt) {
+    const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); showToast('Snippet copied!'); } catch {} ta.remove();
+  }
+
+  /* Add Problem Modal */
+  const addProbModal = document.getElementById('addProbModal');
+  document.getElementById('openAddProbBtn').addEventListener('click', () => {
+    document.getElementById('cpWeek').value = lcWeekFilter === 'all' ? String(state.activeWeek) : lcWeekFilter;
+    addProbModal.classList.add('open');
+  });
+  ['closeAddProbBtn', 'cancelAddProbBtn'].forEach(id => document.getElementById(id).addEventListener('click', () => addProbModal.classList.remove('open')));
+  document.getElementById('addProbForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const num = Number(document.getElementById('cpNum').value);
+    const week = Number(document.getElementById('cpWeek').value);
+    const title = document.getElementById('cpTitle').value.trim();
+    const diff = document.getElementById('cpDiff').value;
+    const pattern = document.getElementById('cpPattern').value.trim();
+    state.customProblems.push({ id: `cprob_${Date.now()}`, week, num, title, diff, pattern });
+    saveState();
+    addProbModal.classList.remove('open');
+    e.target.reset();
+    showToast(`Added #${num} ${title} to Week ${week}`);
+    renderLeetCode();
+  });
+
+  /* -------------------- 4. BRIDGE VIEW -------------------- */
+  function renderBridge() {
+    const all = BRIDGE_PHASES.flatMap(p => p.items);
+    const done = all.filter(i => state.bridgeDone[i.id]).length;
+    document.getElementById('bridgeBadge').textContent = `${Math.round((done / all.length) * 100)}% Complete (${done}/${all.length})`;
+
+    document.getElementById('bridgeGrid').innerHTML = BRIDGE_PHASES.map(p => {
+      const pd = p.items.filter(i => state.bridgeDone[i.id]).length;
+      return `
+        <div class="glass-panel card-pad">
+          <div class="card-head">
+            <div><h2 class="card-title">${escapeHtml(p.title)}</h2><p class="card-sub">${escapeHtml(p.sub)}</p></div>
+            <span class="badge num">${pd}/${p.items.length}</span>
+          </div>
+          <div class="bar-track mb-3"><div class="bar-fill" style="width:${Math.round((pd / p.items.length) * 100)}%; background:linear-gradient(90deg,var(--core),var(--febe));"></div></div>
+          <div class="task-list">
+            ${p.items.map(i => `
+              <div class="task-item ${state.bridgeDone[i.id] ? 'done' : ''}">
+                <button type="button" class="chk ${state.bridgeDone[i.id] ? 'checked' : ''}" data-bridge-chk="${i.id}" aria-label="Toggle item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>
+                </button>
+                <div class="task-body"><div class="task-title">${escapeHtml(i.text)}</div></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('toolStackGrid').innerHTML = TOOLS.map(t => `
+      <div class="glass-panel card-pad">
+        <span class="badge ${t.badge}">${escapeHtml(t.group)}</span>
+        <ul style="margin:10px 0 0; padding-left:18px; font-size:13px; color:var(--text-2); line-height:1.65;">
+          ${t.items.map(i => `<li>${escapeHtml(i)}</li>`).join('')}
+        </ul>
+      </div>
+    `).join('');
+  }
+
+  /* -------------------- 5. LIBRARY VIEW -------------------- */
+  let libFilter = 'all';
+  function renderLibrary() {
+    const watchedCount = VIDEOS.filter(v => state.watched[v.id]).length;
+    document.getElementById('watchedBadge').textContent = `${watchedCount} / ${VIDEOS.length} watched`;
+    const q = document.getElementById('libSearch').value.trim().toLowerCase();
+    const filtered = VIDEOS.filter(v => {
+      if (libFilter !== 'all' && v.cat !== libFilter) return false;
+      if (q && !(`${v.title} ${v.creator}`.toLowerCase().includes(q))) return false;
+      return true;
+    });
+    const badgeMap = { core: 'badge-core', prompt: 'badge-prompt', febe: 'badge-febe', lc: 'badge-lc', security: 'badge-hard' };
+    const nameMap  = { core: 'Core AI', prompt: 'Prompt', febe: 'FE & BE', lc: 'LeetCode', security: 'Security & Evals' };
+
+    document.getElementById('videoGrid').innerHTML = filtered.length ? filtered.map(v => {
+      const w = !!state.watched[v.id];
+      return `
+        <div class="glass-panel card-pad" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+          <div>
+            <div class="row-between">
+              <span class="badge ${badgeMap[v.cat]}" style="padding:2px 8px; font-size:10.5px;">${nameMap[v.cat]}</span>
+              <button type="button" class="btn btn-sm ${w ? 'btn-primary' : 'btn-ghost'}" data-watch-vid="${v.id}" style="padding:4px 10px; font-size:11px;">${w ? '✓ Watched' : 'Mark Watched'}</button>
+            </div>
+            <div style="font-size:14px; font-weight:700; margin-top:10px; line-height:1.35;">${escapeHtml(v.title)}</div>
+            <div class="muted mt-2">${escapeHtml(v.creator)}</div>
+          </div>
+          <a class="yt-chip" style="align-self:flex-start;" href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">▶ Watch on YouTube ↗</a>
+        </div>
+      `;
+    }).join('') : '<div class="empty">No videos match your filter.</div>';
+  }
+  document.getElementById('libFilterSeg').addEventListener('click', e => {
+    const b = e.target.closest('[data-lib]'); if (!b) return;
+    libFilter = b.dataset.lib;
+    document.querySelectorAll('#libFilterSeg .seg-btn').forEach(x => x.classList.toggle('active', x === b));
+    renderLibrary();
+  });
+  document.getElementById('libSearch').addEventListener('input', renderLibrary);
+
+  /* -------------------- 6. LOGS VIEW -------------------- */
+  function renderLogs() {
+    const logs = Object.values(state.dailyLogs).sort((a, b) => b.date.localeCompare(a.date));
+    let totH = 0, totLc = 0;
+    logs.forEach(l => {
+      totH += Number(l.coreHours||0) + Number(l.promptHours||0) + Number(l.febeHours||0) + Number(l.lcHours||0);
+      totLc += Number(l.lcSolved || 0);
+    });
+    document.getElementById('logsTotalBadge').textContent = `${totH.toFixed(1)}h · ${totLc} LC`;
+
+    // 70-day Heatmap
+    const start = parseISO(SPRINT_START);
+    let cells = '';
+    for (let i = 0; i < 70; i++) {
+      const d = new Date(start); d.setDate(start.getDate() + i);
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const l = state.dailyLogs[iso];
+      const h = l ? +(Number(l.coreHours||0) + Number(l.promptHours||0) + Number(l.febeHours||0) + Number(l.lcHours||0)).toFixed(1) : 0;
+      const lc = l ? Number(l.lcSolved || 0) : 0;
+      const score = h + lc * 0.6;
+      const cls = score === 0 ? '' : score < 1.5 ? 'heat-1' : score < 2.8 ? 'heat-2' : score < 4.2 ? 'heat-3' : 'heat-4';
+      const lbl = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      cells += `<div class="heat-cell ${cls}" title="${lbl}: ${h}h · ${lc} LC solved"></div>`;
+    }
+    document.getElementById('logsHeatmapGrid').innerHTML = cells;
+
+    // Stacked Weekly Hours SVG Chart
+    const wkData = WEEKS.map(w => ({ num: w.num, ...weekHours(w.num) }));
+    const maxY = Math.max(WEEKLY_HRS_GOAL + 2, ...wkData.map(d => d.total + 2));
+    const W = 680, H = 200, padL = 34, padR = 14, padT = 16, padB = 26;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const barW = (plotW / 10) * 0.54;
+    const goalY = padT + plotH - (WEEKLY_HRS_GOAL / maxY) * plotH;
+
+    let bars = '';
+    wkData.forEach((d, i) => {
+      const cx = padL + (plotW / 10) * (i + 0.5);
+      let yCursor = padT + plotH;
+      ['core', 'prompt', 'febe', 'lc'].forEach(k => {
+        if (d[k] <= 0) return;
+        const h = (d[k] / maxY) * plotH;
+        yCursor -= h;
+        bars += `<rect x="${(cx - barW/2).toFixed(1)}" y="${yCursor.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${TRACKS[k].color}"><title>W${d.num} ${TRACKS[k].short}: ${d[k].toFixed(1)}h</title></rect>`;
+      });
+      bars += `<text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="var(--text-muted)" font-size="11">W${d.num}</text>`;
+    });
+
+    document.getElementById('stackedHoursChartWrap').innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%; min-width:380px; height:auto; display:block;">
+        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--glass-border-strong)" stroke-width="1"/>
+        <line x1="${padL}" y1="${goalY.toFixed(1)}" x2="${W - padR}" y2="${goalY.toFixed(1)}" stroke="var(--febe-hi)" stroke-width="1.4" stroke-dasharray="5 4"/>
+        <text x="${padL - 5}" y="${(goalY + 4).toFixed(1)}" text-anchor="end" fill="var(--febe-hi)" font-size="10.5" font-weight="600">${WEEKLY_HRS_GOAL}h</text>
+        ${bars}
+      </svg>
+    `;
+
+    // Daily History
+    document.getElementById('dailyCountBadge').textContent = `${logs.length} entries`;
+    document.getElementById('dailyHistoryList').innerHTML = logs.length ? logs.map(l => {
+      const h = (Number(l.coreHours||0) + Number(l.promptHours||0) + Number(l.febeHours||0) + Number(l.lcHours||0)).toFixed(1);
+      const dots = '●'.repeat(Math.max(1, Math.min(5, Number(l.energy || 3)))) + '○'.repeat(Math.max(0, 5 - Number(l.energy || 3)));
+      return `
+        <div class="task-item">
+          <div class="task-body">
+            <div class="row-between">
+              <strong class="num" style="font-size:13px;">${l.date}</strong>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <span class="badge num" style="padding:2px 8px; font-size:10.5px;">${h}h</span>
+                <span class="badge badge-lc num" style="padding:2px 8px; font-size:10.5px;">${Number(l.lcSolved||0)} LC</span>
+                <button type="button" class="del-btn" data-del-log="${l.date}" title="Delete log">✕</button>
+              </div>
+            </div>
+            <div class="muted mt-2">Core ${l.coreHours||0}h · Prompt ${l.promptHours||0}h · FE/BE ${l.febeHours||0}h · LC ${l.lcHours||0}h · Energy ${dots}</div>
+            ${l.note ? `<div style="font-size:12.8px; color:var(--text-2); margin-top:6px;">${escapeHtml(l.note)}</div>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('') : '<div class="empty">No daily check-ins yet. Log your first session on Today!</div>';
+
+    // Reflection Archive
+    const refs = Object.entries(state.weeklyReflections).sort((a, b) => Number(a[0]) - Number(b[0]));
+    document.getElementById('refCountBadge').textContent = `${refs.length} saved`;
+    document.getElementById('reflectionArchiveList').innerHTML = refs.length ? refs.map(([wk, r]) => `
+      <div class="task-item">
+        <div class="task-body">
+          <div class="row-between">
+            <span class="badge badge-core num">Week ${wk}</span>
+            <span class="muted num">${r.savedAt ? new Date(r.savedAt).toLocaleDateString() : ''}</span>
+          </div>
+          ${r.clicked ? `<div style="font-size:12.5px; margin-top:6px;"><strong>Clicked:</strong> ${escapeHtml(r.clicked)}</div>` : ''}
+          ${r.stuck ? `<div style="font-size:12.5px; margin-top:4px;"><strong>Stuck:</strong> ${escapeHtml(r.stuck)}</div>` : ''}
+          ${r.next ? `<div style="font-size:12.5px; margin-top:4px;"><strong>Next:</strong> ${escapeHtml(r.next)}</div>` : ''}
+        </div>
+      </div>
+    `).join('') : '<div class="empty">No weekly reflections saved yet.</div>';
+  }
+
+  /* -------------------- GLOBAL CLICK DELEGATION -------------------- */
+  document.addEventListener('click', e => {
+    const taskChk = e.target.closest('[data-toggle-task]');
+    if (taskChk) {
+      const id = taskChk.dataset.toggleTask;
+      state.completed[id] = !state.completed[id];
+      saveState();
+      renderCurrentView();
+      return;
+    }
+    const delTask = e.target.closest('[data-del-task]');
+    if (delTask) {
+      const id = delTask.dataset.delTask;
+      state.customTasks = state.customTasks.filter(t => t.id !== id);
+      delete state.completed[id];
+      saveState();
+      showToast('Custom task removed');
+      renderRoadmap();
+      return;
+    }
+    const probChk = e.target.closest('[data-toggle-prob]');
+    if (probChk) {
+      toggleProblemSolved(probChk.dataset.toggleProb);
+      return;
+    }
+    const flagBtn = e.target.closest('[data-flag-prob]');
+    if (flagBtn) {
+      const id = flagBtn.dataset.flagProb;
+      const ps = probState(id);
+      state.lcState[id] = { ...ps, reviewFlag: !ps.reviewFlag };
+      saveState();
+      renderCurrentView();
+      return;
+    }
+    const noteBtn = e.target.closest('[data-note-toggle]');
+    if (noteBtn) {
+      const id = noteBtn.dataset.noteToggle;
+      openDrawerId = openDrawerId === id ? null : id;
+      renderLeetCode();
+      return;
+    }
+    const delProb = e.target.closest('[data-del-prob]');
+    if (delProb) {
+      const id = delProb.dataset.delProb;
+      state.customProblems = state.customProblems.filter(p => p.id !== id);
+      delete state.lcState[id];
+      saveState();
+      showToast('Custom problem removed');
+      renderLeetCode();
+      return;
+    }
+    const jumpLc = e.target.closest('[data-jump-lc]');
+    if (jumpLc) { lcWeekFilter = String(state.activeWeek); switchView('leetcode'); return; }
+    const jumpLcW = e.target.closest('[data-jump-lc-week]');
+    if (jumpLcW) { lcWeekFilter = jumpLcW.dataset.jumpLcWeek; switchView('leetcode'); return; }
+    const bChk = e.target.closest('[data-bridge-chk]');
+    if (bChk) {
+      const id = bChk.dataset.bridgeChk;
+      state.bridgeDone[id] = !state.bridgeDone[id];
+      saveState();
+      renderBridge();
+      return;
+    }
+    const wVid = e.target.closest('[data-watch-vid]');
+    if (wVid) {
+      const id = wVid.dataset.watchVid;
+      state.watched[id] = !state.watched[id];
+      saveState();
+      renderLibrary();
+      return;
+    }
+    const delLog = e.target.closest('[data-del-log]');
+    if (delLog) {
+      delete state.dailyLogs[delLog.dataset.delLog];
+      saveState();
+      showToast('Daily log deleted');
+      renderLogs();
+    }
+  });
+
+  /* -------------------- DEPLOY & BACKUP MODAL -------------------- */
+  const dataModal = document.getElementById('dataModal');
+  document.getElementById('openModalBtn').addEventListener('click', () => {
+    document.getElementById('goalVal').textContent = String(state.weeklyLcGoal || 10);
+    document.getElementById('resetConfirmBox').style.display = 'none';
+    dataModal.classList.add('open');
+  });
+  document.getElementById('closeModalBtn').addEventListener('click', () => dataModal.classList.remove('open'));
+  [dataModal, addProbModal].forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { dataModal.classList.remove('open'); addProbModal.classList.remove('open'); } });
+
+  document.getElementById('goalMinus').addEventListener('click', () => {
+    state.weeklyLcGoal = Math.max(1, (state.weeklyLcGoal || 10) - 1);
+    document.getElementById('goalVal').textContent = String(state.weeklyLcGoal);
+    saveState(); renderCurrentView();
+  });
+  document.getElementById('goalPlus').addEventListener('click', () => {
+    state.weeklyLcGoal = Math.min(30, (state.weeklyLcGoal || 10) + 1);
+    document.getElementById('goalVal').textContent = String(state.weeklyLcGoal);
+    saveState(); renderCurrentView();
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `roados-backup-${todayISO()}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast('Exported JSON backup');
+  });
+  document.getElementById('importInput').addEventListener('change', e => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        state = Object.assign(defaultState(), parsed);
+        saveState();
+        applyTheme(state.theme || 'dark');
+        renderCurrentView();
+        dataModal.classList.remove('open');
+        showToast('Backup restored!');
+      } catch { showToast('Invalid JSON backup file'); }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  document.getElementById('askResetBtn').addEventListener('click', () => { document.getElementById('resetConfirmBox').style.display = 'block'; });
+  document.getElementById('cancelResetBtn').addEventListener('click', () => { document.getElementById('resetConfirmBox').style.display = 'none'; });
+  document.getElementById('confirmResetBtn').addEventListener('click', () => {
+    state = defaultState();
+    saveState();
+    applyTheme('dark');
+    loadDailyIntoForm(todayISO());
+    dataModal.classList.remove('open');
+    renderCurrentView();
+    showToast('All data reset');
+  });
+
+  /* -------------------- RENDER DISPATCH & INIT -------------------- */
+  function renderCurrentView() {
+    if (currentView === 'today') renderToday();
+    else if (currentView === 'roadmap') renderRoadmap();
+    else if (currentView === 'leetcode') renderLeetCode();
+    else if (currentView === 'bridge') renderBridge();
+    else if (currentView === 'library') renderLibrary();
+    else if (currentView === 'logs') renderLogs();
+  }
+
+  // Init
+  applyTheme(state.theme || 'dark');
+  const tIso = todayISO();
+  document.getElementById('logDate').value = tIso;
+  loadDailyIntoForm(tIso);
+  renderCurrentView();
+})();
+</script>
+</body>
+</html>
